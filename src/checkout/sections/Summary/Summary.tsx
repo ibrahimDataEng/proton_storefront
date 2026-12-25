@@ -31,6 +31,7 @@ interface SummaryProps {
 	voucherCode?: string | null;
 	discount?: MoneyType | null;
 	shippingPrice: GrossMoney;
+	shippingStatus?: "address-required" | "method-required" | "not-required" | "ready";
 }
 
 export const Summary: FC<SummaryProps> = ({
@@ -42,6 +43,7 @@ export const Summary: FC<SummaryProps> = ({
 	giftCards = [],
 	voucherCode,
 	shippingPrice,
+	shippingStatus = "ready",
 	discount,
 }) => {
 	const { summary, locale } = useCheckoutMessages();
@@ -114,11 +116,27 @@ export const Summary: FC<SummaryProps> = ({
 						negative
 					/>
 				))}
-				<SummaryMoneyRow
-					label={summary.shippingCost}
-					ariaLabel={summary.shippingCostAria}
-					money={shippingPrice?.gross}
-				/>
+				{shippingStatus === "ready" && (
+					<SummaryMoneyRow
+						label={summary.shippingCost}
+						ariaLabel={summary.shippingCostAria}
+						money={shippingPrice?.gross}
+					/>
+				)}
+				{(shippingStatus === "address-required" || shippingStatus === "method-required") && (
+					<div className="mb-2 flex items-baseline justify-between gap-3">
+						<p>{summary.shippingCost}</p>
+						<p
+							className="text-end text-sm text-content-secondary"
+							aria-live="polite"
+							data-testid="shippingPending"
+						>
+							{shippingStatus === "address-required"
+								? summary.shippingAfterAddress
+								: summary.shippingAfterMethod}
+						</p>
+					</div>
+				)}
 				<Divider className="my-4" />
 				<div className="flex flex-row items-baseline justify-between pb-4">
 					<div className="flex flex-row items-baseline">
