@@ -1,5 +1,6 @@
 import compact from "lodash-es/compact";
 import { type CheckoutLineFragment, type OrderLineFragment } from "@/checkout/graphql";
+import { formatCatalogWeight } from "@/lib/uae-shipping";
 import { type MightNotExist } from "@/checkout/lib/globalTypes";
 
 export const isCheckoutLine = (
@@ -14,16 +15,20 @@ export const getSummaryLineProps = (line: OrderLineFragment | CheckoutLineFragme
 	isCheckoutLine(line)
 		? {
 				variantName: line.variant.translation?.name || line.variant.name,
-				productName: line.variant.product.translation?.name || line.variant.product.name,
+				productName: line.variant.product.translation?.name?.trim() || line.variant.product.name,
 				productImage: getThumbnailFromLine(line),
-		  }
+			}
 		: {
 				variantName: line.variantName,
 				productName: line.productName,
 				productImage: line.thumbnail,
-		  };
+			};
 
-export const useSummaryLineLineAttributesText = (line: CheckoutLineFragment | OrderLineFragment): string => {
+export const useSummaryLineLineAttributesText = (
+	line: CheckoutLineFragment | OrderLineFragment,
+	locale: string,
+	variantName?: string | null,
+): string => {
 	const parsedValues =
 		line.variant?.attributes?.reduce<Array<MightNotExist<string>>>(
 			(result, { values }) => [
@@ -34,7 +39,7 @@ export const useSummaryLineLineAttributesText = (line: CheckoutLineFragment | Or
 					}
 
 					if (dateTime) {
-						return new Intl.DateTimeFormat("EN-US", { dateStyle: "medium" }).format(new Date(dateTime));
+						return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(dateTime));
 					}
 
 					return name;
@@ -43,5 +48,10 @@ export const useSummaryLineLineAttributesText = (line: CheckoutLineFragment | Or
 			[],
 		) || [];
 
-	return compact(parsedValues).join(", ");
+	const values = compact(parsedValues);
+	const labels = values.map((value) => formatCatalogWeight(value, locale) ?? value);
+	const variantWeight = variantName && formatCatalogWeight(variantName, locale);
+	if (variantWeight && !values.some((value) => formatCatalogWeight(value, locale)))
+		labels.push(variantWeight);
+	return [...new Set(labels)].join(locale === "ar" ? "، " : ", ");
 };
