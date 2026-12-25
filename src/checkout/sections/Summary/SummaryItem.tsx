@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 import { useSummaryLineLineAttributesText, getSummaryLineProps } from "./utils";
 import { type CheckoutLineFragment, type OrderLineFragment } from "@/checkout/graphql";
+import { useCheckoutMessages } from "@/checkout/lib/checkoutMessages";
 import { PhotoIcon } from "@/checkout/ui-kit/icons";
 
 export type SummaryLine = CheckoutLineFragment | OrderLineFragment;
@@ -11,9 +12,9 @@ interface SummaryItemProps {
 }
 
 export const SummaryItem = ({ line, children }: SummaryItemProps) => {
-	const { productName, productImage } = getSummaryLineProps(line);
-
-	const attributesText = useSummaryLineLineAttributesText(line);
+	const { productName, productImage, variantName } = getSummaryLineProps(line);
+	const { locale } = useCheckoutMessages();
+	const attributesText = useSummaryLineLineAttributesText(line, locale, variantName);
 
 	return (
 		<li key={line.id} className="flex border-b py-4 last:border-none" data-testid="SummaryItem">
@@ -28,11 +29,17 @@ export const SummaryItem = ({ line, children }: SummaryItemProps) => {
 					<PhotoIcon />
 				)}
 			</div>
-			<div className="relative flex flex-1 flex-col justify-between pl-4">
+			<div className="relative flex min-w-0 flex-1 flex-col justify-between ps-4">
 				<div className="flex justify-between justify-items-start gap-4">
 					<div className="flex flex-col gap-y-1">
-						<p className="font-bold">{productName}</p>
-						<p className="text-xs text-neutral-600">{attributesText}</p>
+						<p className="break-words font-bold" dir="auto">
+							{productName}
+						</p>
+						{attributesText && (
+							<p className="text-xs text-content-secondary" dir="auto">
+								{attributesText}
+							</p>
+						)}
 					</div>
 					{children}
 				</div>
