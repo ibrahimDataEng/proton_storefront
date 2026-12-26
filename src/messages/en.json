@@ -610,8 +610,8 @@
 		"area": "Delivery within the UAE",
 		"timing": "Delivery takes {min}–{max} business days.",
 		"ratesTitle": "Delivery fees",
-		"free": "Free delivery on orders of AED {threshold} or more.",
-		"standard": "AED {fee} delivery on orders below AED {threshold}.",
+		"free": "Free delivery when your items total AED {threshold} or more after coupon discounts.",
+		"standard": "AED {fee} delivery when your items total less than AED {threshold} after coupon discounts.",
 		"address": "Your delivery fee is confirmed at checkout after you enter your address."
 	},
 	"topbar": {
