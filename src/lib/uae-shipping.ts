@@ -20,14 +20,16 @@ export function getUaeShippingProgress(amount: number) {
 // A zero from Saleor is meaningful only after selecting an applicable delivery method.
 export function getCheckoutShippingStatus(checkout: {
 	isShippingRequired: boolean;
-	shippingAddress?: { streetAddress1?: string | null; city?: string | null } | null;
+	shippingAddress?: { streetAddress1?: string | null } | null;
 	deliveryMethod?: { id: string; __typename?: string } | null;
 	shippingMethods?: Array<{ id: string }> | null;
 }) {
 	const { isShippingRequired, shippingAddress, deliveryMethod, shippingMethods } = checkout;
 	if (!isShippingRequired) return "not-required";
 	if (deliveryMethod?.__typename === "Warehouse") return "ready";
-	if (!shippingAddress?.streetAddress1?.trim() || !shippingAddress.city?.trim()) return "address-required";
+	// Saleor can store the emirate in countryArea and leave city blank.
+	// The server-provided eligible methods confirm delivery availability.
+	if (!shippingAddress?.streetAddress1?.trim()) return "address-required";
 	return deliveryMethod && shippingMethods?.some(({ id }) => id === deliveryMethod.id)
 		? "ready"
 		: "method-required";
