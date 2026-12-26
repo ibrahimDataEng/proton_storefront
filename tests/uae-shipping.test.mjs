@@ -14,7 +14,7 @@ test("eligible starting at AED 100, with the remaining amount in fils", () => {
 	assert.equal(getUaeShippingProgress(49.95 + 50.05).remaining, 0);
 });
 
-test("display a shipping price only once a complete address has a selected applicable method", () => {
+test("display a shipping price only once a saved street address has a selected applicable method", () => {
 	const base = { isShippingRequired: true, shippingMethods: [{ id: "free" }] };
 	assert.equal(getCheckoutShippingStatus(base), "address-required");
 	assert.equal(
@@ -25,6 +25,12 @@ test("display a shipping price only once a complete address has a selected appli
 	assert.equal(getCheckoutShippingStatus(addressed), "method-required");
 	assert.equal(getCheckoutShippingStatus({ ...addressed, deliveryMethod: { id: "old" } }), "method-required");
 	assert.equal(getCheckoutShippingStatus({ ...addressed, deliveryMethod: { id: "free" } }), "ready");
+	const uaeAddress = { streetAddress1: "Test address", city: "", countryArea: "Dubai" };
+	assert.equal(
+		getCheckoutShippingStatus({ ...base, shippingAddress: uaeAddress, deliveryMethod: { id: "free" } }),
+		"ready",
+	);
+	assert.equal(getCheckoutShippingStatus({ ...base, deliveryMethod: { id: "free" } }), "address-required");
 	assert.equal(getCheckoutShippingStatus({ ...base, isShippingRequired: false }), "not-required");
 	assert.equal(
 		getCheckoutShippingStatus({ ...base, deliveryMethod: { id: "pickup", __typename: "Warehouse" } }),
