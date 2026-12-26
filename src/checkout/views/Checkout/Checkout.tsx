@@ -12,6 +12,7 @@ import { type CheckoutStep, CheckoutForm, CheckoutFormSkeleton } from "@/checkou
 import { useCheckout } from "@/checkout/hooks/useCheckout";
 import { useCheckoutMessages } from "@/checkout/lib/checkoutMessages";
 import { getQueryParams } from "@/checkout/lib/utils/url";
+import { getCheckoutShippingStatus } from "@/lib/uae-shipping";
 import { CheckoutSkeleton } from "@/checkout/views/Checkout/CheckoutSkeleton";
 
 export const Checkout = () => {
@@ -86,7 +87,11 @@ export const Checkout = () => {
 						</div>
 						<div>
 							<Suspense fallback={<SummarySkeleton />}>
-								<Summary {...checkout} locked={isPaymentStep} />
+								<Summary
+									{...checkout}
+									locked={isPaymentStep}
+									shippingStatus={getCheckoutShippingStatus(checkout)}
+								/>
 							</Suspense>
 						</div>
 					</div>
