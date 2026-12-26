@@ -91,7 +91,9 @@ export const Summary: FC<SummaryProps> = ({
 			)}
 			<div className="mt-4 flex max-w-full flex-col">
 				<SummaryMoneyRow
-					label={summary.subtotal}
+					label={
+						editable && voucherCode && discount?.amount ? summary.subtotalAfterDiscounts : summary.subtotal
+					}
 					money={subtotalPrice?.gross}
 					ariaLabel={summary.subtotalPriceAria}
 				/>
@@ -138,14 +140,19 @@ export const Summary: FC<SummaryProps> = ({
 					</div>
 				)}
 				<Divider className="my-4" />
-				<div className="flex flex-row items-baseline justify-between pb-4">
-					<div className="flex flex-row items-baseline">
+				<div className="flex flex-row items-baseline justify-between gap-2 pb-4">
+					<div className="flex flex-row flex-wrap items-baseline gap-x-2">
 						<p className="font-bold">{summary.totalPrice}</p>
-						<p color="secondary" className="ml-2">
+						<p className="text-sm text-content-secondary">
 							{summary.includesTax.replace("{tax}", getFormattedMoney(totalPrice?.tax, false, locale))}
 						</p>
 					</div>
-					<Money ariaLabel={summary.totalPriceAria} money={totalPrice?.gross} data-testid="totalOrderPrice" />
+					<Money
+						ariaLabel={summary.totalPriceAria}
+						money={totalPrice?.gross}
+						data-testid="totalOrderPrice"
+						className="shrink-0"
+					/>
 				</div>
 			</div>
 		</div>
