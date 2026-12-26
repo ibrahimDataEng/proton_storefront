@@ -91,6 +91,7 @@ const checkoutMessages = {
 		summary: {
 			title: "Summary",
 			subtotal: "Subtotal",
+			subtotalAfterDiscounts: "Subtotal after discounts",
 			voucherCode: "Voucher code: {code}",
 			giftCard: "Gift card: •••• •••• {code}",
 			shippingCost: "Shipping cost",
@@ -413,6 +414,7 @@ const checkoutMessages = {
 		summary: {
 			title: "الملخص",
 			subtotal: "المجموع الفرعي",
+			subtotalAfterDiscounts: "المجموع الفرعي بعد الخصم",
 			voucherCode: "رمز القسيمة: {code}",
 			giftCard: "بطاقة هدية: •••• •••• {code}",
 			shippingCost: "تكلفة الشحن",
