@@ -3,7 +3,8 @@ import { useLocale } from "next-intl";
 import { Summary, SummarySkeleton } from "@/checkout/sections/Summary";
 import { OrderInfo } from "@/checkout/sections/OrderInfo";
 import { useOrder } from "@/checkout/hooks/useOrder";
-import { useCheckoutMessages } from "@/checkout/lib/checkoutMessages";
+import { getCheckoutLanguageCode, useCheckoutMessages } from "@/checkout/lib/checkoutMessages";
+import { applyOrderLineProductNames, getOrderLineProductNames } from "@/checkout/lib/getOrderLineProductNames";
 import { getPaymentGatewayForOrder } from "@/checkout/lib/lastPaymentGateway";
 import { getQueryParams } from "@/checkout/lib/utils/url";
 import { codGatewayId } from "@/checkout/sections/PaymentSection/CODComponent/types";
@@ -15,6 +16,30 @@ export const OrderConfirmation = () => {
 	const locale = useLocale();
 
 	const [isCod, setIsCod] = useState(false);
+	const [translatedProductNames, setTranslatedProductNames] = useState<Record<string, string>>({});
+
+	useEffect(() => {
+		// Order lines carry the product name Saleor snapshotted at order time, so
+		// an order placed from the English catalog keeps English names on the
+		// Arabic confirmation. Prefer the Arabic catalog translation where one
+		// exists; see getOrderLineProductNames.ts for why this is a separate
+		// request rather than an OrderLineFragment field.
+		if (!order?.id || locale !== "ar") {
+			setTranslatedProductNames({});
+			return;
+		}
+
+		let active = true;
+		void getOrderLineProductNames(order.id, getCheckoutLanguageCode(locale)).then((names) => {
+			if (active) {
+				setTranslatedProductNames(names);
+			}
+		});
+
+		return () => {
+			active = false;
+		};
+	}, [order?.id, locale]);
 
 	useEffect(() => {
 		// Session-local signal set by CODComponent right before completing
@@ -161,6 +186,7 @@ export const OrderConfirmation = () => {
 			<Suspense fallback={<SummarySkeleton />}>
 				<Summary
 					{...order}
+					lines={applyOrderLineProductNames(order?.lines ?? [], translatedProductNames)}
 					discount={order?.discounts?.find(({ type }) => type === "VOUCHER")?.amount}
 					voucherCode={order?.voucher?.code}
 					totalPrice={order?.total}
