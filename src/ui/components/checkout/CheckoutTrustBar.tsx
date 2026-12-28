@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-export const CheckoutTrustBar = async () => {
+export const CheckoutTrustBar = async ({ deliveryLabel }: { deliveryLabel?: string }) => {
 	const t = await getTranslations("checkout");
 
 	const items = [
@@ -26,7 +26,7 @@ export const CheckoutTrustBar = async () => {
 		},
 		{
 			key: "fastDelivery",
-			label: t("fastDelivery"),
+			label: deliveryLabel,
 			icon: (
 				<svg
 					className="h-4 w-4 flex-shrink-0"
@@ -49,12 +49,14 @@ export const CheckoutTrustBar = async () => {
 	return (
 		<div className="w-full border-b border-[#d4e8de] bg-[#f0f7f4] py-2.5">
 			<div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-4 px-4 md:gap-12 md:px-8">
-				{items.map(({ key, label, icon }) => (
-					<div key={key} className="flex items-center gap-2">
-						{icon}
-						<span className="text-sm font-medium text-[#2d6a4f]">{label}</span>
-					</div>
-				))}
+				{items
+					.filter(({ label }) => Boolean(label))
+					.map(({ key, label, icon }) => (
+						<div key={key} className="flex items-center gap-2">
+							{icon}
+							<span className="text-sm font-medium text-[#2d6a4f]">{label}</span>
+						</div>
+					))}
 			</div>
 		</div>
 	);

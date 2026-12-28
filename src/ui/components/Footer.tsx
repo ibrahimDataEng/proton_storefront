@@ -3,12 +3,14 @@ import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Facebook, Instagram } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { LinkWithChannel } from "../atoms/LinkWithChannel";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { MenuGetBySlugDocument } from "@/gql/graphql";
 import { executeGraphQL } from "@/lib/graphql";
+import { UAE_SHIPPING } from "@/lib/uae-shipping";
 import { getSaleorLanguage } from "@/lib/saleor-language";
 
 function FooterSkeleton() {
@@ -98,7 +100,10 @@ function toInternalHref(url: string): string {
 }
 
 async function FooterContent({ channel, locale }: { channel: string; locale: string }) {
-	const { footerLinks } = await getFooterData(channel, locale);
+	const [{ footerLinks }, deliveryPolicy] = await Promise.all([
+		getFooterData(channel, locale),
+		getTranslations({ locale, namespace: "deliveryPolicy" }),
+	]);
 	const currentYear = new Date().getFullYear();
 	const isAr = locale === "ar";
 
@@ -117,6 +122,9 @@ async function FooterContent({ channel, locale }: { channel: string; locale: str
 	const alternateLocaleHref = `/${alternateLocale}/${channel}`;
 
 	const legalLinks = [
+		...(channel === UAE_SHIPPING.channel
+			? [{ href: UAE_SHIPPING.policyPath, label: deliveryPolicy("title") }]
+			: []),
 		{ href: "/pages/privacy-policy", label: isAr ? "سياسة الخصوصية" : "Privacy Policy" },
 		{ href: "/pages/terms", label: isAr ? "شروط الخدمة" : "Terms of Service" },
 		{ href: "/pages/cookies", label: isAr ? "سياسة ملفات الارتباط" : "Cookie Policy" },

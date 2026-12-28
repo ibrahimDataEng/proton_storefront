@@ -3,23 +3,43 @@ import { useLocale } from "next-intl";
 import { Summary, SummarySkeleton } from "@/checkout/sections/Summary";
 import { OrderInfo } from "@/checkout/sections/OrderInfo";
 import { useOrder } from "@/checkout/hooks/useOrder";
-import { useCheckoutMessages } from "@/checkout/lib/checkoutMessages";
-import { getOrderCreatedAt } from "@/checkout/lib/getOrderCreatedAt";
+import { getCheckoutLanguageCode, useCheckoutMessages } from "@/checkout/lib/checkoutMessages";
+import { applyOrderLineProductNames, getOrderLineProductNames } from "@/checkout/lib/getOrderLineProductNames";
 import { getPaymentGatewayForOrder } from "@/checkout/lib/lastPaymentGateway";
 import { getQueryParams } from "@/checkout/lib/utils/url";
 import { codGatewayId } from "@/checkout/sections/PaymentSection/CODComponent/types";
 import { trackPurchase } from "@/lib/analytics/gtag";
-import { type DeliveryLabel, getDeliveryInfo } from "@/lib/delivery";
 
 export const OrderConfirmation = () => {
 	const { orderConfirmation } = useCheckoutMessages();
 	const { order } = useOrder();
 	const locale = useLocale();
 
-	// null = not yet resolved (or the order.created fetch failed) — falls back
-	// to the static estimatedDeliveryValue copy rather than showing nothing.
-	const [deliveryLabel, setDeliveryLabel] = useState<DeliveryLabel | null>(null);
 	const [isCod, setIsCod] = useState(false);
+	const [translatedProductNames, setTranslatedProductNames] = useState<Record<string, string>>({});
+
+	useEffect(() => {
+		// Order lines carry the product name Saleor snapshotted at order time, so
+		// an order placed from the English catalog keeps English names on the
+		// Arabic confirmation. Prefer the Arabic catalog translation where one
+		// exists; see getOrderLineProductNames.ts for why this is a separate
+		// request rather than an OrderLineFragment field.
+		if (!order?.id || locale !== "ar") {
+			setTranslatedProductNames({});
+			return;
+		}
+
+		let active = true;
+		void getOrderLineProductNames(order.id, getCheckoutLanguageCode(locale)).then((names) => {
+			if (active) {
+				setTranslatedProductNames(names);
+			}
+		});
+
+		return () => {
+			active = false;
+		};
+	}, [order?.id, locale]);
 
 	useEffect(() => {
 		// Session-local signal set by CODComponent right before completing
@@ -31,18 +51,6 @@ export const OrderConfirmation = () => {
 		const orderId = order?.id ?? getQueryParams().orderId;
 		if (!orderId) return;
 		setIsCod(getPaymentGatewayForOrder(orderId) === codGatewayId);
-	}, [order?.id]);
-
-	useEffect(() => {
-		if (!order?.id) return;
-		let cancelled = false;
-		void getOrderCreatedAt(order.id).then((created) => {
-			if (cancelled || !created) return;
-			setDeliveryLabel(getDeliveryInfo(created).label);
-		});
-		return () => {
-			cancelled = true;
-		};
 	}, [order?.id]);
 
 	useEffect(() => {
@@ -83,13 +91,6 @@ export const OrderConfirmation = () => {
 			})),
 		});
 	}, [order?.id, order?.number, order?.total?.gross?.amount, order?.lines]);
-
-	const estimatedDeliveryValue =
-		deliveryLabel === "tomorrow"
-			? orderConfirmation.deliveryTomorrow
-			: deliveryLabel === "dayAfterTomorrow"
-				? orderConfirmation.deliveryDayAfterTomorrow
-				: orderConfirmation.estimatedDeliveryValue;
 
 	const statusSteps = [
 		{ key: "received", label: orderConfirmation.statusReceived },
@@ -144,13 +145,6 @@ export const OrderConfirmation = () => {
 					))}
 				</ol>
 
-				<div className="mb-6 rounded-lg border border-line-subtle bg-surface-sunken p-4">
-					<p className="text-sm font-semibold text-content-primary">
-						{orderConfirmation.estimatedDeliveryTitle}
-					</p>
-					<p className="mt-1 text-sm text-content-secondary">{estimatedDeliveryValue}</p>
-				</div>
-
 				{isCod && (
 					<div className="mb-6 rounded-lg bg-status-warning/10 p-4 text-sm text-status-warning">
 						💵{" "}
@@ -192,6 +186,7 @@ export const OrderConfirmation = () => {
 			<Suspense fallback={<SummarySkeleton />}>
 				<Summary
 					{...order}
+					lines={applyOrderLineProductNames(order?.lines ?? [], translatedProductNames)}
 					discount={order?.discounts?.find(({ type }) => type === "VOUCHER")?.amount}
 					voucherCode={order?.voucher?.code}
 					totalPrice={order?.total}

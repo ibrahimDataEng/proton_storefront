@@ -89,6 +89,7 @@ export default async function Page(props: { params: Promise<{ channel: string; l
 					{/* Order summary */}
 					<div className="lg:col-span-4">
 						<OrderSummary
+							channel={channel}
 							lines={checkout.lines}
 							totalPrice={checkout.totalPrice.gross}
 							checkoutId={resolvedCheckoutId}

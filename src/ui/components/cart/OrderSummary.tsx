@@ -5,11 +5,13 @@ import type { CheckoutFindQuery } from "@/gql/graphql";
 import { formatMoney } from "@/lib/utils";
 import { CheckoutLink } from "@/app/[locale]/[channel]/(main)/cart/CheckoutLink";
 
-const FREE_SHIPPING_THRESHOLD = 200;
+import { UAE_SHIPPING, getUaeShippingProgress } from "@/lib/uae-shipping";
+import { LinkWithChannel } from "@/ui/atoms/LinkWithChannel";
 
 type CheckoutLine = NonNullable<CheckoutFindQuery["checkout"]>["lines"][number];
 
 interface OrderSummaryProps {
+	channel: string;
 	lines: CheckoutLine[];
 	totalPrice: { amount: number; currency: string };
 	checkoutId: string;
@@ -18,20 +20,22 @@ interface OrderSummaryProps {
 }
 
 export async function OrderSummary({
+	channel,
 	lines,
 	totalPrice,
 	checkoutId,
 	appliedVoucherCode,
 	discount,
 }: OrderSummaryProps) {
-	const t = await getTranslations("cart");
+	const [t, deliveryPolicy] = await Promise.all([getTranslations("cart"), getTranslations("deliveryPolicy")]);
 
 	const subtotal = lines.reduce((sum, line) => sum + line.totalPrice.gross.amount, 0);
 	const currency = totalPrice.currency;
-	const progress = Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100);
-	const remaining = Math.max(FREE_SHIPPING_THRESHOLD - subtotal, 0);
-	const hasFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
+	const { progress, remaining } = getUaeShippingProgress(subtotal);
 	const hasDiscount = discount && discount.amount > 0;
+	const isUaeCart = channel === UAE_SHIPPING.channel && currency === "AED";
+	// A voucher can change eligibility or the shipping charge itself.
+	const showShippingProgress = isUaeCart && !appliedVoucherCode && !hasDiscount;
 
 	return (
 		<div className="sticky top-24 rounded-2xl border border-line-subtle bg-surface-raised p-6 shadow-raised">
@@ -78,24 +82,33 @@ export async function OrderSummary({
 			</div>
 			<p className="mt-1 text-right text-xs text-content-secondary">{t("taxIncluded")}</p>
 
-			{/* Free shipping progress */}
-			<div className="mt-5">
-				{hasFreeShipping ? (
-					<p className="text-sm font-medium text-status-success">{t("freeShippingUnlocked")}</p>
-				) : (
-					<>
-						<p className="mb-2 text-sm text-content-secondary">
-							{t("freeShippingProgress", { amount: formatMoney(remaining, currency) })}
-						</p>
-						<div className="h-1.5 overflow-hidden rounded-full bg-surface-sunken">
-							<div
-								className="h-full rounded-full bg-brand-primary transition-all duration-300"
-								style={{ width: `${progress}%` }}
-							/>
-						</div>
-					</>
-				)}
-			</div>
+			{showShippingProgress && (
+				<div className="mt-5">
+					{remaining === 0 ? (
+						<p className="text-sm font-medium text-status-success">{t("freeShippingUnlocked")}</p>
+					) : (
+						<>
+							<p className="mb-2 text-sm text-content-secondary">
+								{t("freeShippingProgress", { amount: formatMoney(remaining, currency) })}
+							</p>
+							<div className="h-1.5 overflow-hidden rounded-full bg-surface-sunken">
+								<div
+									className="h-full rounded-full bg-brand-primary transition-all duration-300"
+									style={{ width: `${progress}%` }}
+								/>
+							</div>
+						</>
+					)}
+				</div>
+			)}
+			{isUaeCart && (
+				<p className="mt-4 text-sm text-content-secondary">
+					{deliveryPolicy("free", { threshold: UAE_SHIPPING.freeFrom })}{" "}
+					<LinkWithChannel href={UAE_SHIPPING.policyPath} className="text-brand-primary underline">
+						{deliveryPolicy("title")}
+					</LinkWithChannel>
+				</p>
+			)}
 
 			{/* Promo code */}
 			<div className="mt-5">

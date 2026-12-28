@@ -13,6 +13,7 @@ import { AvailabilityMessage } from "@/ui/components/AvailabilityMessage";
 import { addLineWithQuantity } from "@/app/[locale]/[channel]/(main)/cart/actions";
 import { recordProductView } from "@/app/[locale]/[channel]/(main)/account/actions";
 import { useAuth } from "@/ui/context/AuthContext";
+import { UAE_SHIPPING } from "@/lib/uae-shipping";
 import { formatMoney, formatMoneyRange } from "@/lib/utils";
 import { trackViewItem, trackAddToCart } from "@/lib/analytics/gtag";
 import type { ProductDetailsQuery } from "@/gql/graphql";
@@ -35,6 +36,7 @@ const shakeVariants = {
 export function ProductInfo({ product, locale, channel }: Props) {
 	const t = useTranslations("products");
 	const tCart = useTranslations("cart");
+	const deliveryPolicy = useTranslations("deliveryPolicy");
 	const { isLoggedIn } = useAuth();
 
 	useEffect(() => {
@@ -328,6 +330,15 @@ export function ProductInfo({ product, locale, channel }: Props) {
 				</m.button>
 			)}
 
+			{channel === UAE_SHIPPING.channel && (
+				<p className="text-sm text-content-secondary">
+					{deliveryPolicy("timing", { min: UAE_SHIPPING.minBusinessDays, max: UAE_SHIPPING.maxBusinessDays })}{" "}
+					<LinkWithChannel href={UAE_SHIPPING.policyPath} className="text-brand-primary underline">
+						{deliveryPolicy("title")}
+					</LinkWithChannel>
+				</p>
+			)}
+
 			{/* Attributes / Specifications */}
 			{product.attributes.length > 0 && (
 				<div className="rounded-xl bg-surface-raised p-4">
@@ -339,7 +350,7 @@ export function ProductInfo({ product, locale, channel }: Props) {
 									? attr.attribute.translation.name
 									: attr.attribute.name;
 							const values = attr.values
-								.map((v) => (locale === "ar" && v.translation?.name ? v.translation.name : v.name ?? ""))
+								.map((v) => (locale === "ar" && v.translation?.name ? v.translation.name : (v.name ?? "")))
 								.filter(Boolean)
 								.join(", ");
 							if (!values) return null;

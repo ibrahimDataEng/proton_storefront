@@ -1,13 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { invariant } from "ts-invariant";
 import { RootWrapper } from "./pageWrapper";
 import { CheckoutTrustBar } from "@/ui/components/checkout/CheckoutTrustBar";
 import { CheckoutWhatsApp } from "@/ui/components/checkout/CheckoutWhatsApp";
-import { CheckoutCountdown } from "@/ui/components/checkout/CheckoutCountdown";
 import { CheckoutFooter } from "@/ui/components/checkout/CheckoutFooter";
 import * as Checkout from "@/lib/checkout";
+import { UAE_SHIPPING } from "@/lib/uae-shipping";
 
 export async function generateMetadata() {
 	const locale = await getLocale();
@@ -42,6 +42,11 @@ export default async function CheckoutPage(props: {
 
 	// Back-to-cart URL: use channel from checkout data, fall back to locale home
 	const cartHref = checkoutChannel ? `/${locale}/${checkoutChannel}/cart` : `/${locale}`;
+	const deliveryPolicy = await getTranslations("deliveryPolicy");
+	const deliveryLabel =
+		checkoutChannel === UAE_SHIPPING.channel
+			? deliveryPolicy("timing", { min: UAE_SHIPPING.minBusinessDays, max: UAE_SHIPPING.maxBusinessDays })
+			: undefined;
 
 	return (
 		<div className="min-h-dvh bg-surface-base" dir={locale === "ar" ? "rtl" : "ltr"}>
@@ -111,11 +116,7 @@ export default async function CheckoutPage(props: {
 				</div>
 			</header>
 
-			{/* Delivery countdown — client component, mounts after hydration */}
-			<CheckoutCountdown />
-
-			{/* Trust bar */}
-			<CheckoutTrustBar />
+			<CheckoutTrustBar deliveryLabel={deliveryLabel} />
 
 			{/* Main checkout section */}
 			<section className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 pb-8 pt-6 md:px-8">
