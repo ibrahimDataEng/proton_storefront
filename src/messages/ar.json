@@ -40,7 +40,10 @@
 		"noResults": "لا توجد نتائج",
 		"seeAll": "عرض جميع النتائج لـ \"{query}\"",
 		"openSearch": "فتح البحث",
-		"closeSearch": "إغلاق البحث"
+		"closeSearch": "إغلاق البحث",
+		"resultsFor": "نتائج البحث عن \"{query}\":",
+		"noResultsFor": "لا توجد نتائج لـ \"{query}\"",
+		"tryDifferent": "جرّب كلمات بحث أخرى أو تحقق من الإملاء."
 	},
 	"footer": {
 		"copyright": "حقوق النشر",
@@ -103,6 +106,9 @@
 		"adding": "جاري الإضافة…",
 		"viewCart": "عرض السلة",
 		"continueShopping": "متابعة التسوق"
+	},
+	"pagination": {
+		"next": "الصفحة التالية"
 	},
 	"products": {
 		"title": "جميع المنتجات",
