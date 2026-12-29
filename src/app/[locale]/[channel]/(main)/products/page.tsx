@@ -1,15 +1,13 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import {
-	MenuGetBySlugDocument,
-	ProductListPaginatedWithOriginDocument,
-} from "@/gql/graphql";
+import { ProductListPaginatedWithOriginDocument } from "@/gql/graphql";
 import { executeGraphQL } from "@/lib/graphql";
 import { getSaleorLanguage } from "@/lib/saleor-language";
 import { CategorySidebarWrapper } from "@/ui/components/CategorySidebarWrapper";
 import { Breadcrumb } from "@/ui/components/products/Breadcrumb";
 import { ProductListing } from "@/ui/components/products/ProductListing";
 import { ProductsPerPage } from "@/app/[locale]/config";
+import { getCategoryIndex } from "@/lib/product-filter-categories";
 import {
 	buildPaginationParams,
 	buildProductFilter,
@@ -31,21 +29,8 @@ export default async function Page(props: {
 	const { channel, locale } = params;
 	const language = getSaleorLanguage(locale);
 
-	// Fetch nav categories (for filter bar + category ID lookup)
-	const menuData = await executeGraphQL(MenuGetBySlugDocument, {
-		variables: { slug: "navbar", channel, language },
-		revalidate: 60,
-	});
-	const categories = (menuData.menu?.items ?? [])
-		.filter(
-			(item): item is typeof item & { category: NonNullable<typeof item.category> } =>
-				item.category !== null && item.category !== undefined,
-		)
-		.map((item) => ({
-			id: item.category.id,
-			slug: item.category.slug,
-			name: item.category.translation?.name ?? item.category.name,
-		}));
+	// Resolves ?category=<slug> to the category id Saleor filters on
+	const categories = await getCategoryIndex(locale);
 
 	const { cursor, sortParam, minPrice, maxPrice, inStock, countries } = parseProductListParams(searchParams);
 	const sortConfig = getSortConfig(sortParam);
@@ -102,7 +87,6 @@ export default async function Page(props: {
 					paginationParams={paginationParams}
 					basePathname={`/products`}
 					resetHref={`/products`}
-					categories={categories}
 					activeCountries={countries}
 					activeCategory={activeCategory}
 					locale={locale}

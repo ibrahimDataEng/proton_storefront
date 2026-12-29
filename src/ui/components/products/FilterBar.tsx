@@ -9,19 +9,12 @@ import { clsx } from "clsx";
 import { useClickOutside } from "@/ui/hooks/useClickOutside";
 import { COUNTRY_ORIGINS, getCountryBySlug, getFlagUrl } from "@/lib/countryOrigin";
 
-export interface FilterCategory {
-	id: string;
-	slug: string;
-	name: string;
-}
-
 interface FilterBarProps {
 	totalCount: number;
-	categories: FilterCategory[];
 	activeCountries?: string[];
 }
 
-type OpenDropdown = "sort" | "category" | "price" | "country" | null;
+type OpenDropdown = "sort" | "price" | "country" | null;
 
 const PRICE_PRESETS = [
 	{ label: "Under 50", min: "", max: "50" },
@@ -30,7 +23,7 @@ const PRICE_PRESETS = [
 	{ label: "200+", min: "200", max: "" },
 ];
 
-export function FilterBar({ totalCount, categories, activeCountries = [] }: FilterBarProps) {
+export function FilterBar({ totalCount, activeCountries = [] }: FilterBarProps) {
 	const t = useTranslations("products");
 	const locale = useLocale();
 	const router = useRouter();
@@ -68,7 +61,6 @@ export function FilterBar({ totalCount, categories, activeCountries = [] }: Filt
 	];
 
 	const currentSortLabel = sortOptions.find((o) => o.value === currentSort)?.label ?? t("newest");
-	const currentCategoryName = categories.find((c) => c.slug === currentCategory)?.name ?? t("allCategories");
 
 	const updateParam = useCallback(
 		(key: string, value: string | null) => {
@@ -190,58 +182,6 @@ export function FilterBar({ totalCount, categories, activeCountries = [] }: Filt
 							</div>
 						)}
 					</div>
-
-					{/* Category */}
-					{categories.length > 0 && (
-						<div className="relative">
-							<button
-								type="button"
-								onClick={() => setOpenDropdown(openDropdown === "category" ? null : "category")}
-								className="flex items-center gap-2 rounded-lg border border-line-subtle bg-surface-raised px-3 py-2 text-sm text-content-primary transition-colors hover:border-brand-primary"
-							>
-								{currentCategory && (
-									<span className="h-2 w-2 rounded-full bg-brand-primary" aria-hidden="true" />
-								)}
-								{currentCategoryName}
-								<ChevronDown size={14} aria-hidden="true" />
-							</button>
-							{openDropdown === "category" && (
-								<div className="absolute right-0 top-full z-20 mt-2 min-w-48 rounded-xl bg-surface-raised p-2 shadow-elevated">
-									<button
-										type="button"
-										className={clsx(
-											"block w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-surface-sunken",
-											!currentCategory ? "font-semibold text-brand-primary" : "text-content-primary",
-										)}
-										onClick={() => {
-											updateParam("category", null);
-											setOpenDropdown(null);
-										}}
-									>
-										{t("allCategories")}
-									</button>
-									{categories.map((cat) => (
-										<button
-											key={cat.id}
-											type="button"
-											className={clsx(
-												"block w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-surface-sunken",
-												currentCategory === cat.slug
-													? "font-semibold text-brand-primary"
-													: "text-content-primary",
-											)}
-											onClick={() => {
-												updateParam("category", cat.slug);
-												setOpenDropdown(null);
-											}}
-										>
-											{cat.name}
-										</button>
-									))}
-								</div>
-							)}
-						</div>
-					)}
 
 					{/* Country of origin (multi-select) */}
 					<div className="relative">
@@ -462,42 +402,6 @@ export function FilterBar({ totalCount, categories, activeCountries = [] }: Filt
 								))}
 							</div>
 						</div>
-
-						{/* Category */}
-						{categories.length > 0 && (
-							<div className="mb-5">
-								<p className="mb-2 text-sm font-medium text-content-primary">{t("allCategories")}</p>
-								<div className="space-y-1">
-									<button
-										type="button"
-										className={clsx(
-											"block w-full rounded-lg px-3 py-2 text-left text-sm",
-											!currentCategory
-												? "bg-brand-primary text-content-inverse"
-												: "text-content-primary hover:bg-surface-sunken",
-										)}
-										onClick={() => updateParam("category", null)}
-									>
-										{t("allCategories")}
-									</button>
-									{categories.map((cat) => (
-										<button
-											key={cat.id}
-											type="button"
-											className={clsx(
-												"block w-full rounded-lg px-3 py-2 text-left text-sm",
-												currentCategory === cat.slug
-													? "bg-brand-primary text-content-inverse"
-													: "text-content-primary hover:bg-surface-sunken",
-											)}
-											onClick={() => updateParam("category", cat.slug)}
-										>
-											{cat.name}
-										</button>
-									))}
-								</div>
-							</div>
-						)}
 
 						{/* Price range */}
 						<div className="mb-5">

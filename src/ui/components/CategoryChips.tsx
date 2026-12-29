@@ -43,7 +43,7 @@ export function CategoryChips({ categories, activeSlug }: CategoryChipsProps) {
 
 	return (
 		<div
-			className="mb-6 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
+			className="mb-6 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 			role="list"
 			aria-label="Category navigation"
 		>
