@@ -838,5 +838,27 @@
 			"config_error": "Returns review isn't configured yet.",
 			"unknown": "Something went wrong. Please try again."
 		}
+	},
+	"welcomeOffer": {
+		"badge": "Limited-time offer",
+		"brandLine": "Nuts, dried fruit & spices",
+		"title": "{percent}% off",
+		"titleSub": "your first order",
+		"description": "Welcome to Tawasi Plus — a welcome discount for new customers.",
+		"endsIn": "Offer ends in",
+		"unitDays": "days",
+		"unitHours": "hrs",
+		"unitMinutes": "min",
+		"unitSeconds": "sec",
+		"codeLabel": "Your code",
+		"copy": "Copy",
+		"copied": "Copied",
+		"cta": "Shop now",
+		"dismiss": "Maybe later",
+		"close": "Close",
+		"finePrint": "Valid on your first order only, one use per customer, while the offer lasts.",
+		"noteIneligible": "The welcome offer is for new customers only.",
+		"noteInactive": "This welcome offer has ended.",
+		"noteRejected": "We couldn't apply the welcome code. Try it at checkout, or contact us."
 	}
 }

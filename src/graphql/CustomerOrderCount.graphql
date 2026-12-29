@@ -1,0 +1,8 @@
+query CustomerOrderCount {
+	me {
+		id
+		orders(first: 1) {
+			totalCount
+		}
+	}
+}
