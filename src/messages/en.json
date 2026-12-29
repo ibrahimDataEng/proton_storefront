@@ -1,6 +1,9 @@
 {
 	"welcome": "Welcome",
 	"goodbye": "Goodbye",
+	"common": {
+		"loading": "Loading..."
+	},
 	"error": {
 		"network": "Network error. Please try again.",
 		"notFound": "Resource not found.",

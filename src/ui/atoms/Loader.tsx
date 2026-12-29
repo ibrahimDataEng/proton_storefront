@@ -1,4 +1,4 @@
-export function Loader() {
+export function Loader({ label }: { label: string }) {
 	return (
 		<div className="text-center" aria-busy="true" role="status">
 			<div>
@@ -18,7 +18,7 @@ export function Loader() {
 						fill="currentFill"
 					/>
 				</svg>
-				<span className="sr-only">Loading...</span>
+				<span className="sr-only">{label}</span>
 			</div>
 		</div>
 	);
