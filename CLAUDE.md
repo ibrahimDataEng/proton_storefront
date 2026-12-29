@@ -48,7 +48,7 @@ Reusable client-side hooks — import from `@/ui/hooks/`:
 
 ## Homepage sections
 
-- HeroSection, FeaturedProductsSection, CategoriesSection (data from navbar menu), BrandStorySection (Unsplash bg, TODO: replace with own photo), CountrySection (11-country carousel), TrendingSection (proton_analytics-driven, see below) — all in src/ui/components/home/
+- HeroSection, FeaturedProductsSection, CategoriesSection (data from navbar menu), BrandStorySection (own photo, `public/our-story-nuts.jpg`), CountrySection (11-country carousel), TrendingSection (proton_analytics-driven, see below) — all in src/ui/components/home/
 
 ## Known issues (still open)
 
@@ -386,7 +386,6 @@ Docker Compose structure, the golden local→GitHub→server rule, `.gitattribut
 ## External services
 
 - flagcdn.com — country flag images (no API key, covered by `https://**` remotePatterns wildcard)
-- images.unsplash.com — BrandStorySection background (replace with own photo when available)
 
 ## Ways of working
 
