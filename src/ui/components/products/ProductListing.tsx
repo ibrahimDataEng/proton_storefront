@@ -4,7 +4,7 @@ import { ProductList } from "@/ui/components/ProductList";
 import { Pagination } from "@/ui/components/Pagination";
 import { CategoryChipsWrapper } from "@/ui/components/CategoryChipsWrapper";
 import { LinkWithChannel } from "@/ui/atoms/LinkWithChannel";
-import { FilterBar, type FilterCategory } from "@/ui/components/products/FilterBar";
+import { FilterBar } from "@/ui/components/products/FilterBar";
 
 interface ProductListingProps {
 	products: readonly ProductListItemFragment[];
@@ -15,8 +15,6 @@ interface ProductListingProps {
 	basePathname: string;
 	/** Where the "clear filters" action on the empty state goes. */
 	resetHref: string;
-	/** Categories offered in the filter bar's category dropdown. */
-	categories: FilterCategory[];
 	activeCountries: string[];
 	/** Category the current page is pinned to, if any. */
 	activeCategory?: string;
@@ -35,7 +33,6 @@ export async function ProductListing({
 	paginationParams,
 	basePathname,
 	resetHref,
-	categories,
 	activeCountries,
 	activeCategory,
 	locale,
@@ -44,11 +41,7 @@ export async function ProductListing({
 
 	return (
 		<>
-			<FilterBar
-				totalCount={totalCount}
-				categories={categories}
-				activeCountries={activeCountries}
-			/>
+			<FilterBar totalCount={totalCount} activeCountries={activeCountries} />
 			<CategoryChipsWrapper locale={locale} activeSlug={activeCategory ?? null} />
 			{products.length === 0 ? (
 				<div className="flex flex-col items-center gap-4 py-16 text-center">

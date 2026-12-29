@@ -132,7 +132,6 @@ export default async function Page(props: {
 						paginationParams={paginationParams}
 						basePathname={`/categories/${params.slug}`}
 						resetHref={`/categories/${params.slug}`}
-						categories={[]}
 						activeCountries={countries}
 						activeCategory={params.slug}
 						locale={locale}
