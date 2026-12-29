@@ -196,7 +196,7 @@ export function WelcomeOfferModal({
 						animate={{ opacity: 1, y: 0, scale: 1 }}
 						exit={{ opacity: 0, y: 24, scale: 0.98 }}
 						transition={{ type: "spring", stiffness: 320, damping: 30 }}
-						className="relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-surface-raised shadow-elevated focus:outline-none sm:max-w-3xl sm:rounded-3xl"
+						className="font-welcome-offer relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-surface-raised shadow-elevated focus:outline-none sm:max-w-3xl sm:rounded-3xl"
 					>
 						<button
 							type="button"
@@ -270,7 +270,7 @@ export function WelcomeOfferModal({
 									<div className="mt-2 flex items-center justify-between gap-2 rounded-xl border-2 border-dashed border-brand-primary/40 bg-surface-sunken px-3 py-2.5">
 										<span
 											dir="ltr"
-											className="select-all font-mono text-lg font-semibold tracking-[0.18em] text-content-primary sm:text-xl"
+											className="font-welcome-code select-all font-mono text-lg font-semibold tracking-[0.18em] text-content-primary sm:text-xl"
 										>
 											{code}
 										</span>
