@@ -73,3 +73,42 @@ body {
 [dir="rtl"] textarea {
 	text-align: right;
 }
+
+/*
+ * Welcome-offer popup typeface (owner pick: Cairo). Self-hosted in /public/fonts
+ * so a Docker build never depends on fetching Google Fonts, and scoped to the
+ * popup only — the rest of the site keeps IBM Plex Sans Arabic.
+ */
+@font-face {
+	font-family: "Cairo Popup";
+	src: url("/fonts/cairo-arabic-400.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Cairo Popup";
+	src: url("/fonts/cairo-arabic-600.woff2") format("woff2");
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Cairo Popup";
+	src: url("/fonts/cairo-arabic-700.woff2") format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+.font-welcome-offer,
+.font-welcome-offer * {
+	font-family: "Cairo Popup", var(--font-plex-arabic), system-ui, sans-serif;
+}
+
+/* The promo code itself stays monospace so 0/O and 1/l can't be misread. */
+.font-welcome-offer .font-welcome-code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

@@ -8,7 +8,10 @@ import { CartLineItem } from "@/ui/components/cart/CartLineItem";
 import { OrderSummary } from "@/ui/components/cart/OrderSummary";
 import { CartRecommendations, CartRecommendationsSkeleton } from "@/ui/components/cart/CartRecommendations";
 import { SavedForLater } from "@/ui/components/cart/SavedForLater";
+import { WelcomeOfferAutoApply } from "@/ui/components/welcome-offer/WelcomeOfferAutoApply";
 import { EmptyState } from "@/ui/components/EmptyState";
+import { getWelcomeOffer, isWelcomeOfferCode } from "@/lib/welcomeOffer";
+import { getWelcomeOfferEligibility } from "@/lib/welcomeOfferEligibility";
 
 export const metadata = {
 	title: "Shopping Cart · Tawasi Plus",
@@ -71,10 +74,33 @@ export default async function Page(props: { params: Promise<{ channel: string; l
 
 	const cartProductIds = checkout.lines.map((line) => line.variant.product.id);
 
+	// The popup arms the offer in localStorage; this applies it to the cart the
+	// first time the visitor lands here with items and no voucher yet.
+	const welcomeOffer = getWelcomeOffer();
+	const welcomeOfferEligibility = welcomeOffer ? await getWelcomeOfferEligibility() : null;
+	const welcomeOfferMode =
+		welcomeOfferEligibility?.eligible === true
+			? ("claim" as const)
+			: welcomeOfferEligibility?.reason === "guest"
+				? ("invite" as const)
+				: null;
+
 	return (
 		<main className="min-h-[calc(100vh-4rem)] py-10">
 			<Container>
 				<h1 className="mb-8 text-2xl font-semibold text-content-primary">{t("title")}</h1>
+
+				{welcomeOffer && welcomeOfferMode && (
+					<WelcomeOfferAutoApply
+						code={welcomeOffer.code}
+						channel={channel}
+						locale={locale}
+						hasLines={checkout.lines.length > 0}
+						hasVoucher={Boolean(checkout.voucherCode)}
+						welcomeVoucherApplied={isWelcomeOfferCode(checkout.voucherCode)}
+						mode={welcomeOfferMode}
+					/>
+				)}
 
 				<div className="grid gap-8 lg:grid-cols-12">
 					{/* Cart lines */}

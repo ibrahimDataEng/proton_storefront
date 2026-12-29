@@ -5,7 +5,10 @@ import { HeaderWrapper } from "@/ui/components/HeaderWrapper";
 import { TopBar } from "@/ui/components/nav/TopBar";
 import { BottomNavClient } from "@/ui/components/nav/BottomNavClient";
 import { CartDrawer } from "@/ui/components/cart/CartDrawer";
+import { WelcomeOfferModal } from "@/ui/components/welcome-offer/WelcomeOfferModal";
 import { getHrefForVariant } from "@/lib/utils";
+import { getWelcomeOffer } from "@/lib/welcomeOffer";
+import { getWelcomeOfferEligibility } from "@/lib/welcomeOfferEligibility";
 import * as Checkout from "@/lib/checkout";
 
 export const metadata = {
@@ -28,6 +31,20 @@ export default async function RootLayout(props: {
 	const checkout = hasOrder ? null : found;
 
 	const cartLineCount = checkout ? checkout.lines.reduce((result, line) => result + line.quantity, 0) : 0;
+
+	// Welcome offer (20% off a new customer's first order). Dark unless the
+	// deployment env configures it; never shown to a signed-in customer who has
+	// already ordered.
+	const welcomeOffer = getWelcomeOffer();
+	const welcomeOfferEligibility = welcomeOffer ? await getWelcomeOfferEligibility() : null;
+	// Guests are invited to open an account; only a signed-in customer with no
+	// orders is handed the code.
+	const welcomeOfferMode =
+		welcomeOfferEligibility?.eligible === true
+			? ("claim" as const)
+			: welcomeOfferEligibility?.reason === "guest"
+				? ("invite" as const)
+				: null;
 
 	// Same checkout read feeds the cart drawer, so it never costs an extra query.
 	const drawerLines = (checkout?.lines ?? []).map((line) => {
@@ -70,6 +87,15 @@ export default async function RootLayout(props: {
 			<BottomNavClient cartLineCount={cartLineCount} />
 
 			{/* Side cart — opened by the bag (header / bottom bar) or after an add */}
+			{welcomeOffer && welcomeOfferMode && (
+				<WelcomeOfferModal
+					code={welcomeOffer.code}
+					percent={welcomeOffer.percent}
+					endsAt={welcomeOffer.endsAt}
+					mode={welcomeOfferMode}
+				/>
+			)}
+
 			<CartDrawer
 				checkoutId={checkout?.id ?? null}
 				lines={drawerLines}

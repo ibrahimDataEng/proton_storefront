@@ -15,9 +15,16 @@ import { useState } from "react";
 import { alertsContainerProps } from "./hooks/useAlerts/consts";
 import { RootViews } from "./views/RootViews";
 import { PageNotFound } from "@/checkout/views/PageNotFound";
+import { WelcomeOfferProvider } from "@/checkout/providers/WelcomeOfferProvider";
 import "./index.css";
 
-export const Root = ({ saleorApiUrl }: { saleorApiUrl: string }) => {
+export const Root = ({
+	saleorApiUrl,
+	welcomeOfferCode = null,
+}: {
+	saleorApiUrl: string;
+	welcomeOfferCode?: string | null;
+}) => {
 	const saleorAuthClient = useSaleorAuthContext();
 
 	const makeUrqlClient = () =>
@@ -38,6 +45,7 @@ export const Root = ({ saleorApiUrl }: { saleorApiUrl: string }) => {
 
 	return (
 		<UrqlProvider value={urqlClient}>
+			<WelcomeOfferProvider code={welcomeOfferCode}>
 			<ToastContainer
 				{...alertsContainerProps}
 				position="bottom-center"
@@ -48,6 +56,7 @@ export const Root = ({ saleorApiUrl }: { saleorApiUrl: string }) => {
 			<ErrorBoundary FallbackComponent={PageNotFound}>
 				<RootViews />
 			</ErrorBoundary>
+			</WelcomeOfferProvider>
 		</UrqlProvider>
 	);
 };

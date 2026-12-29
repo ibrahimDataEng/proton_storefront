@@ -8,6 +8,7 @@ import { CheckoutWhatsApp } from "@/ui/components/checkout/CheckoutWhatsApp";
 import { CheckoutFooter } from "@/ui/components/checkout/CheckoutFooter";
 import * as Checkout from "@/lib/checkout";
 import { UAE_SHIPPING } from "@/lib/uae-shipping";
+import { getConfiguredWelcomeOfferCode } from "@/lib/welcomeOffer";
 
 export async function generateMetadata() {
 	const locale = await getLocale();
@@ -124,7 +125,10 @@ export default async function CheckoutPage(props: {
 					{locale === "ar" ? "الدفع" : "Checkout"}
 				</h1>
 				<section className="mb-6 flex-1 rounded-xl border border-line-subtle/80 bg-surface-raised p-4 shadow-sm md:p-8">
-					<RootWrapper saleorApiUrl={process.env.NEXT_PUBLIC_SALEOR_API_URL} />
+					<RootWrapper
+						saleorApiUrl={process.env.NEXT_PUBLIC_SALEOR_API_URL}
+						welcomeOfferCode={getConfiguredWelcomeOfferCode()}
+					/>
 				</section>
 			</section>
 

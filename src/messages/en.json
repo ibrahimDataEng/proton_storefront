@@ -93,6 +93,8 @@
 		"decrease": "Decrease quantity",
 		"promoApplied": "Promo code applied!",
 		"promoInvalid": "Invalid or expired promo code.",
+		"promoAccountRequired": "This welcome code is for registered accounts. Sign in or create an account to use it.",
+		"promoEmailMismatch": "This code is tied to your account's email. Use your account email on this order to apply it.",
 		"promoNotApplicable": "This code cannot be applied to your cart.",
 		"promoRemove": "Remove",
 		"discount": "Discount",
@@ -844,5 +846,31 @@
 			"config_error": "Returns review isn't configured yet.",
 			"unknown": "Something went wrong. Please try again."
 		}
+	},
+	"welcomeOffer": {
+		"badge": "Limited-time offer",
+		"brandLine": "Nuts, dried fruit & spices",
+		"title": "{percent}% off",
+		"titleSub": "your first order",
+		"inviteDescription": "Create an account and get {percent}% off your first order. The code is for registered customers only.",
+		"inviteCta": "Create an account",
+		"inviteFinePrint": "Registered customers only, one use per account, while the offer lasts.",
+		"description": "Welcome to Tawasi Plus — a welcome discount for new customers.",
+		"endsIn": "Offer ends in",
+		"unitDays": "days",
+		"unitHours": "hrs",
+		"unitMinutes": "min",
+		"unitSeconds": "sec",
+		"codeLabel": "Your code",
+		"copy": "Copy",
+		"copied": "Copied",
+		"cta": "Shop now",
+		"dismiss": "Maybe later",
+		"close": "Close",
+		"finePrint": "Valid on your first order only, one use per account, while the offer lasts.",
+		"noteAccountRequired": "The welcome discount is for registered accounts — sign in or create one to get it.",
+		"noteIneligible": "The welcome offer is for new customers only.",
+		"noteInactive": "This welcome offer has ended.",
+		"noteRejected": "We couldn't apply the welcome code. Try it at checkout, or contact us."
 	}
 }

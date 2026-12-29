@@ -96,11 +96,15 @@ export function PromoCodeField({ checkoutId, appliedVoucherCode, discount }: Pro
 	const errorMessage =
 		errorKey === "promoInvalid" || errorKey === "unknown"
 			? t("promoInvalid")
-			: errorKey === "promoNotApplicable"
-				? t("promoNotApplicable")
-				: errorKey === "requestFailed"
-					? t("promoError")
-					: null;
+			: errorKey === "promoAccountRequired"
+				? t("promoAccountRequired")
+				: errorKey === "promoEmailMismatch"
+					? t("promoEmailMismatch")
+					: errorKey === "promoNotApplicable"
+						? t("promoNotApplicable")
+						: errorKey === "requestFailed"
+							? t("promoError")
+							: null;
 
 	return (
 		<AnimatePresence mode="wait" initial={false}>
