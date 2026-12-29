@@ -10,7 +10,7 @@ import { CartRecommendations, CartRecommendationsSkeleton } from "@/ui/component
 import { SavedForLater } from "@/ui/components/cart/SavedForLater";
 import { WelcomeOfferAutoApply } from "@/ui/components/welcome-offer/WelcomeOfferAutoApply";
 import { EmptyState } from "@/ui/components/EmptyState";
-import { getWelcomeOffer } from "@/lib/welcomeOffer";
+import { getWelcomeOffer, isWelcomeOfferCode } from "@/lib/welcomeOffer";
 import { getWelcomeOfferEligibility } from "@/lib/welcomeOfferEligibility";
 
 export const metadata = {
@@ -77,20 +77,28 @@ export default async function Page(props: { params: Promise<{ channel: string; l
 	// The popup arms the offer in localStorage; this applies it to the cart the
 	// first time the visitor lands here with items and no voucher yet.
 	const welcomeOffer = getWelcomeOffer();
-	const welcomeOfferEligible = welcomeOffer ? (await getWelcomeOfferEligibility()).eligible : false;
+	const welcomeOfferEligibility = welcomeOffer ? await getWelcomeOfferEligibility() : null;
+	const welcomeOfferMode =
+		welcomeOfferEligibility?.eligible === true
+			? ("claim" as const)
+			: welcomeOfferEligibility?.reason === "guest"
+				? ("invite" as const)
+				: null;
 
 	return (
 		<main className="min-h-[calc(100vh-4rem)] py-10">
 			<Container>
 				<h1 className="mb-8 text-2xl font-semibold text-content-primary">{t("title")}</h1>
 
-				{welcomeOffer && welcomeOfferEligible && (
+				{welcomeOffer && welcomeOfferMode && (
 					<WelcomeOfferAutoApply
 						code={welcomeOffer.code}
 						channel={channel}
 						locale={locale}
 						hasLines={checkout.lines.length > 0}
 						hasVoucher={Boolean(checkout.voucherCode)}
+						welcomeVoucherApplied={isWelcomeOfferCode(checkout.voucherCode)}
+						mode={welcomeOfferMode}
 					/>
 				)}
 

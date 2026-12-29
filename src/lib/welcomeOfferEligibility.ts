@@ -1,38 +1,46 @@
 import { cache } from "react";
 import { executeGraphQL } from "@/lib/graphql";
+import { getSignedInEmail } from "@/lib/auth/session";
 import { CustomerOrderCountDocument } from "@/gql/graphql";
 
 /**
- * Whether this visitor may use the welcome offer.
+ * Whether this visitor may see and use the welcome offer.
  *
- * "First order only" cannot be expressed as a Saleor promotion rule on this
- * backend (the live schema's OrderPredicateInput has no customer / order-count
- * predicate), so the storefront does the part it can do honestly:
+ * The offer is for registered accounts only (owner decision, 2026-12-29):
  *
- *   - signed in, no orders  → eligible
- *   - signed in, has orders → NOT eligible (popup hidden, code refused)
- *   - signed out (guest)    → eligible, because a guest checkout carries no order
- *     history we may read. Saleor still enforces "once per customer" per email
- *     for the voucher itself (applyOncePerCustomer), which is the only identity a
- *     guest has.
- *   - check failed          → not eligible (fail closed: never advertise a
- *     discount to a known returning customer because Saleor blipped)
+ *   - guest                     → NOT eligible; the popup invites them to create
+ *     an account instead of handing out a code, and the cart/checkout refuse the
+ *     code outright.
+ *   - signed in, no orders      → eligible. A customer who already redeemed has
+ *     at least one order, so they never see the popup or get the code again.
+ *   - signed in, has orders     → NOT eligible.
+ *   - check failed              → NOT eligible (fail closed).
  *
- * `cache()` keeps this to one Saleor query per request even though both the
- * layout (popup) and the cart page (auto-apply) ask for it.
+ * `cache()` keeps this to one Saleor query per request even though the layout
+ * (popup) and the cart page (auto-apply/remove) both ask for it.
  */
 export type WelcomeOfferEligibility =
-	| { eligible: true; reason: "guest" | "no-orders" }
-	| { eligible: false; reason: "has-orders" | "unavailable" };
+	| { eligible: true; reason: "no-orders"; email: string }
+	| { eligible: false; reason: "guest" | "has-orders" | "unavailable" };
 
 export const getWelcomeOfferEligibility = cache(async (): Promise<WelcomeOfferEligibility> => {
+	const email = await getSignedInEmail();
+	if (email === null) {
+		return { eligible: false, reason: "guest" };
+	}
+
 	try {
 		const { me } = await executeGraphQL(CustomerOrderCountDocument, { cache: "no-cache" });
 		if (!me) {
-			return { eligible: true, reason: "guest" };
+			// Cookie present but Saleor has no user for it (revoked session): treat
+			// as a guest rather than as an eligible new customer.
+			return { eligible: false, reason: "guest" };
 		}
 		const orderCount = me.orders?.totalCount ?? 0;
-		return orderCount > 0 ? { eligible: false, reason: "has-orders" } : { eligible: true, reason: "no-orders" };
+		if (orderCount > 0) {
+			return { eligible: false, reason: "has-orders" };
+		}
+		return { eligible: true, reason: "no-orders", email };
 	} catch {
 		return { eligible: false, reason: "unavailable" };
 	}

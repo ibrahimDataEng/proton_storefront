@@ -63,12 +63,16 @@ export function WelcomeOfferModal({
 	code,
 	percent,
 	endsAt,
+	mode,
 }: {
 	code: string;
 	percent: number;
 	endsAt: string | null;
+	/** "claim": signed in with no orders, the code is theirs. "invite": a guest, invited to open an account. */
+	mode: "claim" | "invite";
 }) {
 	const t = useTranslations("welcomeOffer");
+	const isInvite = mode === "invite";
 	const pathname = usePathname();
 	const [isOpen, setIsOpen] = useState(false);
 	const [copied, setCopied] = useState(false);
@@ -84,11 +88,11 @@ export function WelcomeOfferModal({
 	const dismiss = useCallback(() => {
 		setIsOpen(false);
 		try {
-			window.localStorage.setItem(DISMISSED_KEY, offerKey);
+			window.localStorage.setItem(`${DISMISSED_KEY}:${mode}`, offerKey);
 		} catch {
 			// Private mode / storage disabled: the popup simply shows again next visit.
 		}
-	}, [offerKey]);
+	}, [mode, offerKey]);
 
 	const suppressed = SUPPRESSED_PATH_SEGMENTS.some((segment) => pathname?.includes(segment) ?? false);
 
@@ -96,7 +100,7 @@ export function WelcomeOfferModal({
 		if (suppressed) return;
 		let dismissed = false;
 		try {
-			dismissed = window.localStorage.getItem(DISMISSED_KEY) === offerKey;
+			dismissed = window.localStorage.getItem(`${DISMISSED_KEY}:${mode}`) === offerKey;
 		} catch {
 			dismissed = false;
 		}
@@ -106,6 +110,7 @@ export function WelcomeOfferModal({
 			setIsOpen(true);
 			// Seeing the offer is the intent to use it: arm the cart so the code
 			// applies itself there (see WelcomeOfferAutoApply).
+			if (isInvite) return;
 			try {
 				window.localStorage.setItem(WELCOME_OFFER_ARMED_KEY, code);
 			} catch {
@@ -113,7 +118,7 @@ export function WelcomeOfferModal({
 			}
 		}, SHOW_DELAY_MS);
 		return () => clearTimeout(timer);
-	}, [code, offerKey, suppressed]);
+	}, [code, isInvite, mode, offerKey, suppressed]);
 
 	// Live countdown; closes the popup the moment the offer runs out.
 	useEffect(() => {
@@ -239,7 +244,9 @@ export function WelcomeOfferModal({
 										{t("titleSub")}
 									</span>
 								</h2>
-								<p className="mt-2 text-sm leading-relaxed text-content-secondary">{t("description")}</p>
+								<p className="mt-2 text-sm leading-relaxed text-content-secondary">
+									{isInvite ? t("inviteDescription", { percent }) : t("description")}
+								</p>
 
 								{countdown && (
 									<div className="mt-5">
@@ -255,6 +262,7 @@ export function WelcomeOfferModal({
 									</div>
 								)}
 
+								{!isInvite && (
 								<div className="mt-5">
 									<p className="text-[11px] font-medium uppercase tracking-wide text-content-secondary">
 										{t("codeLabel")}
@@ -280,13 +288,14 @@ export function WelcomeOfferModal({
 										</button>
 									</div>
 								</div>
+								)}
 
 								<LinkWithChannel
-									href="/products"
+									href={isInvite ? "/register" : "/products"}
 									onClick={dismiss}
 									className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand-primary text-base font-medium text-content-inverse transition-colors hover:bg-brand-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised"
 								>
-									{t("cta")}
+									{isInvite ? t("inviteCta") : t("cta")}
 								</LinkWithChannel>
 
 								<button
@@ -298,7 +307,7 @@ export function WelcomeOfferModal({
 								</button>
 
 								<p className="mt-4 text-[11px] leading-relaxed text-content-secondary/90">
-									{t("finePrint")}
+									{isInvite ? t("inviteFinePrint") : t("finePrint")}
 								</p>
 							</div>
 						</div>

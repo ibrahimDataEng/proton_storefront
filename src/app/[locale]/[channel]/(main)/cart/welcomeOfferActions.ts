@@ -1,9 +1,9 @@
 "use server";
 
 import * as Checkout from "@/lib/checkout";
-import { getWelcomeOffer } from "@/lib/welcomeOffer";
+import { getConfiguredWelcomeOfferCode, getWelcomeOffer, isWelcomeOfferCode } from "@/lib/welcomeOffer";
 import { getWelcomeOfferEligibility } from "@/lib/welcomeOfferEligibility";
-import { applyPromoCode } from "./actions";
+import { applyPromoCode, removePromoCode } from "./actions";
 
 export type WelcomeOfferApplyResult =
 	| { ok: true; code: string; discount: { amount: number; currency: string } | null }
@@ -12,10 +12,9 @@ export type WelcomeOfferApplyResult =
 /**
  * Applies the welcome voucher to the visitor's current checkout.
  *
- * Called from the cart's auto-apply component when the visitor armed the offer
- * by seeing the popup, so the code is already in place by the time they reach
- * the cart. Eligibility is re-checked here (server side) rather than trusted
- * from the client, and Saleor re-validates the voucher itself on top of that.
+ * Called from the cart's auto-apply component when an eligible (signed-in, no
+ * orders) customer has seen the popup. Eligibility is re-checked here rather
+ * than trusted from the client, and Saleor re-validates the voucher on top.
  */
 export async function applyWelcomeOffer({
 	channel,
@@ -50,4 +49,43 @@ export async function applyWelcomeOffer({
 	}
 
 	return { ok: true, code: result.voucherCode ?? offer.code, discount: result.discount ?? null };
+}
+
+export type WelcomeOfferRemoveResult = { ok: boolean; removed: boolean };
+
+/**
+ * Removes the welcome voucher from the checkout when it no longer belongs there
+ * — the visitor is a guest (the discount is accounts-only), or their account
+ * already has orders. Belt and braces for a voucher applied before sign-out or
+ * before the account rule existed.
+ */
+export async function removeWelcomeOffer({
+	channel,
+	locale,
+}: {
+	channel: string;
+	locale: string;
+}): Promise<WelcomeOfferRemoveResult> {
+	const configured = getConfiguredWelcomeOfferCode();
+	if (!configured) {
+		return { ok: true, removed: false };
+	}
+
+	const checkoutId = await Checkout.getIdFromCookies(channel);
+	if (!checkoutId) {
+		return { ok: true, removed: false };
+	}
+
+	const checkout = await Checkout.find(checkoutId, locale);
+	if (!checkout || !isWelcomeOfferCode(checkout.voucherCode)) {
+		return { ok: true, removed: false };
+	}
+
+	const eligibility = await getWelcomeOfferEligibility();
+	if (eligibility.eligible) {
+		return { ok: true, removed: false };
+	}
+
+	const result = await removePromoCode(checkoutId, checkout.voucherCode ?? configured);
+	return { ok: result.ok, removed: result.ok };
 }

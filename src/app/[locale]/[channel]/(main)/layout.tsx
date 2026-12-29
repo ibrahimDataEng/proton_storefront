@@ -36,7 +36,15 @@ export default async function RootLayout(props: {
 	// deployment env configures it; never shown to a signed-in customer who has
 	// already ordered.
 	const welcomeOffer = getWelcomeOffer();
-	const welcomeOfferEligible = welcomeOffer ? (await getWelcomeOfferEligibility()).eligible : false;
+	const welcomeOfferEligibility = welcomeOffer ? await getWelcomeOfferEligibility() : null;
+	// Guests are invited to open an account; only a signed-in customer with no
+	// orders is handed the code.
+	const welcomeOfferMode =
+		welcomeOfferEligibility?.eligible === true
+			? ("claim" as const)
+			: welcomeOfferEligibility?.reason === "guest"
+				? ("invite" as const)
+				: null;
 
 	// Same checkout read feeds the cart drawer, so it never costs an extra query.
 	const drawerLines = (checkout?.lines ?? []).map((line) => {
@@ -79,11 +87,12 @@ export default async function RootLayout(props: {
 			<BottomNavClient cartLineCount={cartLineCount} />
 
 			{/* Side cart — opened by the bag (header / bottom bar) or after an add */}
-			{welcomeOffer && welcomeOfferEligible && (
+			{welcomeOffer && welcomeOfferMode && (
 				<WelcomeOfferModal
 					code={welcomeOffer.code}
 					percent={welcomeOffer.percent}
 					endsAt={welcomeOffer.endsAt}
+					mode={welcomeOfferMode}
 				/>
 			)}
 

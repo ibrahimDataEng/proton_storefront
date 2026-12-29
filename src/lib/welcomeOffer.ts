@@ -61,3 +61,19 @@ export function getWelcomeOffer(now: Date = new Date()): WelcomeOffer | null {
 
 	return { code, percent: parsePercent(process.env.WELCOME_OFFER_PERCENT), endsAt };
 }
+
+/**
+ * The configured code regardless of whether the offer is currently active —
+ * used to recognise the welcome voucher on a checkout that already carries it
+ * (e.g. after the end date passed, or after the offer was switched off).
+ */
+export function getConfiguredWelcomeOfferCode(): string | null {
+	const code = (process.env.WELCOME_OFFER_CODE ?? "").trim();
+	return code ? code.toUpperCase() : null;
+}
+
+/** True when `code` is the configured welcome voucher code (case-insensitive). */
+export function isWelcomeOfferCode(code: string | null | undefined): boolean {
+	const configured = getConfiguredWelcomeOfferCode();
+	return Boolean(configured && code && code.trim().toUpperCase() === configured);
+}

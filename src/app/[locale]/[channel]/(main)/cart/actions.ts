@@ -11,6 +11,8 @@ import {
 	CheckoutRemovePromoCodeDocument,
 } from "@/gql/graphql";
 import * as Checkout from "@/lib/checkout";
+import { getSignedInEmail } from "@/lib/auth/session";
+import { isWelcomeOfferCode } from "@/lib/welcomeOffer";
 
 type deleteLineFromCheckoutArgs = {
 	lineId: string;
@@ -134,6 +136,22 @@ export async function applyPromoCode(
 	discountName?: string | null;
 	voucherCode?: string | null;
 }> {
+	// The welcome offer is for registered accounts only, and its redemption is
+	// recorded by Saleor against the checkout email — so a signed-in customer may
+	// only use it on a checkout that carries their own account email, otherwise a
+	// second checkout under another address would redeem it again.
+	if (isWelcomeOfferCode(promoCode)) {
+		const accountEmail = await getSignedInEmail();
+		if (!accountEmail) {
+			return { ok: false, error: "promoAccountRequired" };
+		}
+		const checkout = await Checkout.find(checkoutId, "en");
+		const checkoutEmail = checkout?.email?.trim().toLowerCase() ?? "";
+		if (checkoutEmail && checkoutEmail !== accountEmail.trim().toLowerCase()) {
+			return { ok: false, error: "promoEmailMismatch" };
+		}
+	}
+
 	const result = await executeGraphQL(CheckoutAddPromoCodeDocument, {
 		variables: { checkoutId, promoCode },
 		cache: "no-cache",

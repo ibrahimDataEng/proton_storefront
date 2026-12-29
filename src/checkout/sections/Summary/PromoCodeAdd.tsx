@@ -1,13 +1,19 @@
 import clsx from "clsx";
-import React, { type FC } from "react";
+import React, { type FC, useState } from "react";
 import { Button } from "@/checkout/components/Button";
 import { TextInput } from "@/checkout/components/TextInput";
 import { FormProvider } from "@/checkout/hooks/useForm/FormProvider";
 import { useForm } from "@/checkout/hooks/useForm";
 import { useFormSubmit } from "@/checkout/hooks/useFormSubmit";
+import { useCheckout } from "@/checkout/hooks/useCheckout";
 import { useCheckoutAddPromoCodeMutation } from "@/checkout/graphql";
 import { useCheckoutMessages } from "@/checkout/lib/checkoutMessages";
 import { type Classes } from "@/checkout/lib/globalTypes";
+import {
+	isWelcomeVoucherAllowed,
+	matchesWelcomeOfferCode,
+	useWelcomeOfferCode,
+} from "@/checkout/providers/WelcomeOfferProvider";
 
 interface PromoCodeFormData {
 	promoCode: string;
@@ -16,6 +22,9 @@ interface PromoCodeFormData {
 export const PromoCodeAdd: FC<Classes> = ({ className }) => {
 	const { summary } = useCheckoutMessages();
 	const [, checkoutAddPromoCode] = useCheckoutAddPromoCodeMutation();
+	const welcomeCode = useWelcomeOfferCode();
+	const { checkout } = useCheckout();
+	const [welcomeError, setWelcomeError] = useState<"account" | "email" | null>(null);
 
 	const onSubmit = useFormSubmit<PromoCodeFormData, typeof checkoutAddPromoCode>({
 		scope: "checkoutAddPromoCode",
@@ -28,8 +37,28 @@ export const PromoCodeAdd: FC<Classes> = ({ className }) => {
 		onSuccess: ({ formHelpers: { resetForm } }) => resetForm(),
 	});
 
+	/**
+	 * The welcome offer is for registered accounts, and Saleor records its
+	 * redemption against the checkout email — so a guest, or an account using a
+	 * different checkout email, is refused here before the code reaches Saleor.
+	 */
+	const guardedSubmit = (values: PromoCodeFormData) => {
+		if (matchesWelcomeOfferCode(values.promoCode, welcomeCode)) {
+			if (!checkout?.user?.id) {
+				setWelcomeError("account");
+				return Promise.resolve({}) as ReturnType<typeof onSubmit>;
+			}
+			if (!isWelcomeVoucherAllowed(checkout)) {
+				setWelcomeError("email");
+				return Promise.resolve({}) as ReturnType<typeof onSubmit>;
+			}
+		}
+		setWelcomeError(null);
+		return onSubmit(values);
+	};
+
 	const form = useForm<PromoCodeFormData>({
-		onSubmit,
+		onSubmit: guardedSubmit,
 		initialValues: { promoCode: "" },
 	});
 	const {
@@ -50,6 +79,13 @@ export const PromoCodeAdd: FC<Classes> = ({ className }) => {
 						label={summary.apply}
 						type="submit"
 					/>
+				)}
+				{welcomeError && (
+					<p className="mt-2 text-sm text-red-600">
+						{welcomeError === "account"
+							? summary.welcomeOfferAccountOnly
+							: summary.welcomeOfferEmailMismatch}
+					</p>
 				)}
 			</div>
 		</FormProvider>
