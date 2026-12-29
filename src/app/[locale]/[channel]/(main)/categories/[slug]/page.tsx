@@ -10,6 +10,7 @@ import { LinkWithChannel } from "@/ui/atoms/LinkWithChannel";
 import { EmptyState } from "@/ui/components/EmptyState";
 import { CategorySidebarWrapper } from "@/ui/components/CategorySidebarWrapper";
 import { Breadcrumb } from "@/ui/components/products/Breadcrumb";
+import { CategoryBanner } from "@/ui/components/categories/CategoryBanner";
 
 export const generateMetadata = async (
 	props: { params: Promise<{ slug: string; channel: string; locale: string }> },
@@ -98,6 +99,7 @@ export default async function Page(props: {
 			<CategorySidebarWrapper locale={locale} activeSlug={params.slug} />
 			<div className="mr-16 min-w-0 flex-1 md:mr-0">
 				<Container className="pb-16 pt-8">
+					<CategoryBanner slug={params.slug} />
 					<Breadcrumb categorySlug={params.slug} locale={locale} channel={params.channel} mode="categories" />
 					<h1 className="pb-4 text-xl font-semibold text-content-primary">{name}</h1>
 					{products.length > 0 && (

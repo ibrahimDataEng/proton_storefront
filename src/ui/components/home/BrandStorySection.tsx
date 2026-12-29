@@ -3,7 +3,8 @@ import Image from "next/image";
 import { Container } from "@/ui/components/Container";
 import { LinkWithChannel } from "@/ui/atoms/LinkWithChannel";
 
-const NUTS_IMAGE = "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?w=1920&q=80";
+// Own photo (Tawasi Plus kitchen shoot), served from /public — no external image host needed.
+const NUTS_IMAGE = "/our-story-nuts-photo.jpg";
 
 export function BrandStorySection({ locale }: { locale: string }) {
 	const isAr = locale === "ar";
@@ -11,7 +12,7 @@ export function BrandStorySection({ locale }: { locale: string }) {
 	return (
 		<section className="relative flex min-h-[500px] items-center overflow-hidden py-24 md:py-32">
 			{/* Background image */}
-			<Image src={NUTS_IMAGE} fill alt="مكسرات فاخرة" className="object-cover object-center" priority />
+			<Image src={NUTS_IMAGE} fill alt="شيف يزيّن طبقاً بالمكسرات" className="object-cover object-center" priority />
 
 			{/* Dark overlay */}
 			<div className="absolute inset-0 bg-black/60" />
