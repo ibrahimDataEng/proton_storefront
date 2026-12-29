@@ -4,6 +4,8 @@ import { Header } from "@/ui/components/Header";
 import { HeaderWrapper } from "@/ui/components/HeaderWrapper";
 import { TopBar } from "@/ui/components/nav/TopBar";
 import { BottomNavClient } from "@/ui/components/nav/BottomNavClient";
+import { CartDrawer } from "@/ui/components/cart/CartDrawer";
+import { getHrefForVariant } from "@/lib/utils";
 import * as Checkout from "@/lib/checkout";
 
 export const metadata = {
@@ -19,8 +21,34 @@ export default async function RootLayout(props: {
 	const { locale, channel } = await props.params;
 
 	const checkoutId = await Checkout.getIdFromCookies(channel);
-	const checkout = checkoutId ? await Checkout.find(checkoutId, locale) : null;
+	const found = checkoutId ? await Checkout.find(checkoutId, locale) : null;
+	// A checkout with an associated order was completed — treat it as empty,
+	// exactly like the cart page does.
+	const hasOrder = !!(found as unknown as { order?: { id: string } })?.order?.id;
+	const checkout = hasOrder ? null : found;
+
 	const cartLineCount = checkout ? checkout.lines.reduce((result, line) => result + line.quantity, 0) : 0;
+
+	// Same checkout read feeds the cart drawer, so it never costs an extra query.
+	const drawerLines = (checkout?.lines ?? []).map((line) => {
+		const product = line.variant.product;
+		const unitPrice = line.variant.pricing?.price?.gross ?? null;
+		return {
+			id: line.id,
+			name: product.translation?.name || product.name,
+			variantName:
+				line.variant.name && line.variant.name !== line.variant.id ? line.variant.name : null,
+			href: getHrefForVariant({ productSlug: product.slug, variantId: line.variant.id }),
+			thumbnailUrl: product.thumbnail?.url ?? null,
+			thumbnailAlt: product.thumbnail?.alt ?? null,
+			quantity: line.quantity,
+			unitPrice: unitPrice ? { amount: unitPrice.amount, currency: unitPrice.currency } : null,
+			totalPrice: {
+				amount: line.totalPrice.gross.amount,
+				currency: line.totalPrice.gross.currency,
+			},
+		};
+	});
 
 	return (
 		<>
@@ -40,6 +68,20 @@ export default async function RootLayout(props: {
 
 			{/* Mobile bottom navigation bar */}
 			<BottomNavClient cartLineCount={cartLineCount} />
+
+			{/* Side cart — opened by the bag (header / bottom bar) or after an add */}
+			<CartDrawer
+				checkoutId={checkout?.id ?? null}
+				lines={drawerLines}
+				totalPrice={
+					checkout
+						? {
+								amount: checkout.totalPrice.gross.amount,
+								currency: checkout.totalPrice.gross.currency,
+							}
+						: null
+				}
+			/>
 		</>
 	);
 }

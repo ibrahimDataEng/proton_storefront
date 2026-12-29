@@ -16,6 +16,7 @@ import { useAuth } from "@/ui/context/AuthContext";
 import { UAE_SHIPPING } from "@/lib/uae-shipping";
 import { formatMoney, formatMoneyRange } from "@/lib/utils";
 import { trackViewItem, trackAddToCart } from "@/lib/analytics/gtag";
+import { openCartDrawer } from "@/ui/components/cart/cartDrawerStore";
 import type { ProductDetailsQuery } from "@/gql/graphql";
 
 type Product = NonNullable<ProductDetailsQuery["product"]>;
@@ -151,6 +152,8 @@ export function ProductInfo({ product, locale, channel }: Props) {
 		});
 		setAddStatus("success");
 		setTimeout(() => setAddStatus("idle"), 2000);
+		// Show the shopper what just landed in the cart without leaving the page.
+		openCartDrawer("add");
 	};
 
 	return (

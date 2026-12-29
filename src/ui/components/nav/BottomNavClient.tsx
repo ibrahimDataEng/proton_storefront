@@ -6,6 +6,7 @@ import { Home, LayoutGrid, ShoppingBag, User, ShoppingCart } from "lucide-react"
 import clsx from "clsx";
 import { LinkWithChannel } from "@/ui/atoms/LinkWithChannel";
 import { useAuth } from "@/ui/context/AuthContext";
+import { useCartDrawer } from "@/ui/components/cart/cartDrawerStore";
 
 type NavPage = "home" | "categories" | "products" | "account" | "cart";
 
@@ -26,6 +27,7 @@ export function BottomNavClient({ cartLineCount = 0 }: { cartLineCount?: number 
 	const pathname = usePathname();
 	const { channel } = useParams<{ channel: string }>();
 	const { isLoggedIn, openAuthModal } = useAuth();
+	const openCartDrawer = useCartDrawer((state) => state.open);
 
 	const activePage = getActivePage(pathname, channel ?? "default-channel");
 
@@ -84,7 +86,17 @@ export function BottomNavClient({ cartLineCount = 0 }: { cartLineCount?: number 
 			    checkout read CartNavItem uses) and passed down as a prop, so it
 			    updates via the existing revalidatePath("/", "layout") call already
 			    triggered by every cart-mutating server action. */}
-			<LinkWithChannel href="/cart" className={itemCls}>
+			<LinkWithChannel
+				href="/cart"
+				className={itemCls}
+				aria-haspopup="dialog"
+				onClick={(event) => {
+					if (activePage === "cart") return;
+					if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+					event.preventDefault();
+					openCartDrawer();
+				}}
+			>
 				<span className="relative">
 					<ShoppingCart className={iconCls(activePage === "cart")} />
 					{cartLineCount > 0 && (
