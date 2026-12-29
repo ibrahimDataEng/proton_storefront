@@ -1,9 +1,9 @@
 "use server";
 
+import { applyPromoCode, removePromoCode } from "./actions";
 import * as Checkout from "@/lib/checkout";
 import { getConfiguredWelcomeOfferCode, getWelcomeOffer, isWelcomeOfferCode } from "@/lib/welcomeOffer";
 import { getWelcomeOfferEligibility } from "@/lib/welcomeOfferEligibility";
-import { applyPromoCode, removePromoCode } from "./actions";
 
 export type WelcomeOfferApplyResult =
 	| { ok: true; code: string; discount: { amount: number; currency: string } | null }
