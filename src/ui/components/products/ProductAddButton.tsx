@@ -8,6 +8,7 @@ import { m, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
 import { addLineToCheckout } from "@/app/[locale]/[channel]/(main)/cart/actions";
 import { trackAddToCart } from "@/lib/analytics/gtag";
+import { openCartDrawer } from "@/ui/components/cart/cartDrawerStore";
 
 interface Props {
 	selectedVariantId: string | undefined;
@@ -93,6 +94,8 @@ export function ProductAddButton({
 		});
 		setState("added");
 		setTimeout(() => setState("idle"), 2000);
+		// Show the shopper what just landed in the cart without leaving the page.
+		openCartDrawer("add");
 	};
 
 	return (

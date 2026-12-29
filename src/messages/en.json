@@ -92,6 +92,15 @@
 		"discount": "Discount",
 		"promoError": "We couldn't update the promo code. Please try again."
 	},
+	"cartDrawer": {
+		"title": "Your cart",
+		"close": "Close cart",
+		"itemsInCart": "{count, plural, =0 {0 items in cart} one {1 item in cart} other {# items in cart}}",
+		"itemsCount": "{count, plural, =1 {1 item} other {# items}}",
+		"adding": "Adding to cart…",
+		"viewCart": "View cart",
+		"continueShopping": "Continue shopping"
+	},
 	"products": {
 		"title": "All Products",
 		"count": "{count} products",
