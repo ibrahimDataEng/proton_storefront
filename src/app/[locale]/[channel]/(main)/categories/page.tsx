@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { CategoriesWithChildrenDocument } from "@/gql/graphql";
 import { executeGraphQL } from "@/lib/graphql";
+import { filterHiddenCategories } from "@/lib/category-visibility";
 import { getSaleorLanguage } from "@/lib/saleor-language";
 import { Container } from "@/ui/components/Container";
 import { CategorySection } from "@/ui/components/categories/CategorySection";
@@ -25,7 +26,7 @@ export default async function CategoriesPage({
 		revalidate: 300,
 	});
 
-	const rootCategories = data.categories?.edges.map((e) => e.node) ?? [];
+	const rootCategories = filterHiddenCategories(data.categories?.edges.map((e) => e.node) ?? []);
 
 	return (
 		<main className="min-h-[calc(100vh-4rem)] py-10">
