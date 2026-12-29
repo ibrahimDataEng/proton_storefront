@@ -6,6 +6,7 @@ import { SummaryMoneyRow } from "./SummaryMoneyRow";
 import { SummaryPromoCodeRow } from "./SummaryPromoCodeRow";
 import { SummaryItemMoneyEditableSection } from "./SummaryItemMoneyEditableSection";
 import { SummaryItemMoneyLockedSection } from "./SummaryItemMoneyLockedSection";
+import { isCheckoutLine } from "./utils";
 import { ChevronDownIcon } from "@/checkout/ui-kit/icons";
 import { Divider, Money, Title } from "@/checkout/components";
 import {
@@ -19,7 +20,6 @@ import { getCheckoutLineProductNames } from "@/checkout/lib/getCheckoutLineProdu
 import { getFormattedMoney } from "@/checkout/lib/utils/money";
 import { SummaryItemMoneySection } from "@/checkout/sections/Summary/SummaryItemMoneySection";
 import { type GrossMoney, type GrossMoneyWithTax } from "@/checkout/lib/globalTypes";
-import { isCheckoutLine } from "./utils";
 
 interface SummaryProps {
 	editable?: boolean;
