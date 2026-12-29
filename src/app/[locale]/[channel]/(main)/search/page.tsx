@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Search } from "lucide-react";
 import { OrderDirection, ProductOrderField, SearchProductsDocument } from "@/gql/graphql";
 import { executeGraphQL } from "@/lib/graphql";
@@ -34,6 +35,7 @@ export default async function Page(props: {
 	}
 
 	const language = getSaleorLanguage(params.locale);
+	const t = await getTranslations("Search");
 
 	const { products } = await executeGraphQL(SearchProductsDocument, {
 		variables: {
@@ -61,7 +63,7 @@ export default async function Page(props: {
 		<section className="mx-auto max-w-7xl p-8 pb-16">
 			{products.totalCount && products.totalCount > 0 ? (
 				<div>
-					<h1 className="pb-8 text-xl font-semibold">Search results for &quot;{searchValue}&quot;:</h1>
+					<h1 className="pb-8 text-xl font-semibold">{t("resultsFor", { query: searchValue })}</h1>
 					<ProductList products={products.edges.map((e) => e.node)} />
 					<Pagination
 						pageInfo={{
@@ -74,8 +76,8 @@ export default async function Page(props: {
 			) : (
 				<EmptyState
 					icon={<Search size={56} aria-hidden="true" />}
-					title={`No results for "${searchValue}"`}
-					subtitle="Try different keywords or check the spelling."
+					title={t("noResultsFor", { query: searchValue })}
+					subtitle={t("tryDifferent")}
 				/>
 			)}
 		</section>

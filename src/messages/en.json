@@ -40,7 +40,10 @@
 		"noResults": "No results found",
 		"seeAll": "See all results for \"{query}\"",
 		"openSearch": "Open search",
-		"closeSearch": "Close search"
+		"closeSearch": "Close search",
+		"resultsFor": "Search results for \"{query}\":",
+		"noResultsFor": "No results for \"{query}\"",
+		"tryDifferent": "Try different keywords or check the spelling."
 	},
 	"footer": {
 		"copyright": "Copyright",
@@ -105,6 +108,9 @@
 		"adding": "Adding to cart…",
 		"viewCart": "View cart",
 		"continueShopping": "Continue shopping"
+	},
+	"pagination": {
+		"next": "Next page"
 	},
 	"products": {
 		"title": "All Products",
