@@ -1,0 +1,15 @@
+query CategoryBySlug($slug: String!, $language: LanguageCodeEnum!) {
+	category(slug: $slug) {
+		id
+		name
+		description
+		seoDescription
+		seoTitle
+		translation(languageCode: $language) {
+			name
+			description
+			seoDescription
+			seoTitle
+		}
+	}
+}
