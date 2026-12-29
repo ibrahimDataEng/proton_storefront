@@ -106,7 +106,8 @@ export function ProductElement({
 								alt={product.thumbnail.alt ?? ""}
 								width={512}
 								height={512}
-								sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
+								quality={65}
+								sizes="(min-width: 1280px) 320px, (min-width: 1024px) 24vw, (min-width: 640px) 31vw, 45vw"
 								priority={priority}
 							/>
 						)}

@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { m, AnimatePresence } from "framer-motion";
 import { X, ZoomIn } from "lucide-react";
 import { getFlagUrl, type CountryOrigin } from "@/lib/countryOrigin";
+import { saleorThumbnailUrl } from "@/lib/saleorImage";
 
 interface GalleryImage {
 	url: string;
@@ -69,7 +70,8 @@ export function ProductGallery({ images, productName, originCountry }: Props) {
 								src={selectedUrl}
 								alt={selectedAlt}
 								fill
-								sizes="(max-width: 768px) 100vw, 50vw"
+								sizes="(min-width: 1024px) 600px, 100vw"
+								quality={65}
 								className="object-contain"
 								priority
 							/>
@@ -111,7 +113,7 @@ export function ProductGallery({ images, productName, originCountry }: Props) {
 								}`}
 							>
 								<Image
-									src={img.url}
+									src={saleorThumbnailUrl(img.url, 384)}
 									alt={img.alt ?? productName}
 									fill
 									sizes="72px"
