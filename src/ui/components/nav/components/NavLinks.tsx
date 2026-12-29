@@ -1,5 +1,6 @@
 import { NavLink } from "./NavLink";
 import { executeGraphQL } from "@/lib/graphql";
+import { filterHiddenCategories } from "@/lib/category-visibility";
 import { CategoriesWithChildrenDocument } from "@/gql/graphql";
 import { getSaleorLanguage } from "@/lib/saleor-language";
 import { ShopNavItem } from "@/ui/components/nav/ShopNavItem";
@@ -27,7 +28,7 @@ export const NavLinks = async ({ locale }: NavLinksProps) => {
 		revalidate: 300,
 	});
 
-	const categories = data.categories?.edges.map((e) => e.node) ?? [];
+	const categories = filterHiddenCategories(data.categories?.edges.map((e) => e.node) ?? []);
 
 	return (
 		<>
