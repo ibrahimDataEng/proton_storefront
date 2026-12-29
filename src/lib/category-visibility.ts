@@ -9,7 +9,20 @@
  * category page stays reachable by its direct URL. Remove a slug here to bring
  * the category back once it has products.
  */
-export const HIDDEN_CATEGORY_SLUGS: readonly string[] = ["coffee", "food-stuffs", "freeze-dried"];
+export const HIDDEN_CATEGORY_SLUGS: readonly string[] = [
+	// Empty roots, hidden with all their children.
+	"coffee",
+	"food-stuffs",
+	// Empty subcategories.
+	"freeze-dried",
+	"chips",
+	"dates",
+	"dried-berries",
+	"melon-seeds",
+	"sage",
+	"rosemary",
+	"green-thyme",
+];
 
 type CategoryNode = {
 	slug: string;
@@ -22,8 +35,8 @@ function isHidden(slug: string) {
 
 /**
  * Drops hidden categories from the root list, and hidden subcategories from the
- * children of the categories that stay. A root with no children is kept as is:
- * its own card links to the category page.
+ * children of the categories that stay. A root whose children are all hidden is
+ * kept: its own card links to the category page.
  */
 export function filterHiddenCategories<T extends CategoryNode>(nodes: T[]): T[] {
 	return nodes
