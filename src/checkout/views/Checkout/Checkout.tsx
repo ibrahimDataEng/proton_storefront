@@ -89,6 +89,7 @@ export const Checkout = () => {
 							<Suspense fallback={<SummarySkeleton />}>
 								<Summary
 									{...checkout}
+									checkoutId={checkout.id}
 									locked={isPaymentStep}
 									shippingStatus={getCheckoutShippingStatus(checkout)}
 								/>

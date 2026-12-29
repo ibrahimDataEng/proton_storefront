@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { useSummaryLineLineAttributesText, getSummaryLineProps } from "./utils";
 import { type CheckoutLineFragment, type OrderLineFragment } from "@/checkout/graphql";
 import { useCheckoutMessages } from "@/checkout/lib/checkoutMessages";
+import { resolveCheckoutProductName } from "@/checkout/lib/getCheckoutLineProductNames";
 import { PhotoIcon } from "@/checkout/ui-kit/icons";
 
 export type SummaryLine = CheckoutLineFragment | OrderLineFragment;
@@ -9,10 +10,13 @@ export type SummaryLine = CheckoutLineFragment | OrderLineFragment;
 interface SummaryItemProps {
 	line: SummaryLine;
 	children: ReactNode;
+	// Arabic catalog name for this line, when the checkout looked one up.
+	productNameOverride?: string;
 }
 
-export const SummaryItem = ({ line, children }: SummaryItemProps) => {
-	const { productName, productImage, variantName } = getSummaryLineProps(line);
+export const SummaryItem = ({ line, children, productNameOverride }: SummaryItemProps) => {
+	const { productName: lineProductName, productImage, variantName } = getSummaryLineProps(line);
+	const productName = resolveCheckoutProductName(lineProductName, productNameOverride);
 	const { locale } = useCheckoutMessages();
 	const attributesText = useSummaryLineLineAttributesText(line, locale, variantName);
 
