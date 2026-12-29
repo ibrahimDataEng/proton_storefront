@@ -1,4 +1,4 @@
-import { type FC } from "react";
+import { type FC, useEffect, useState } from "react";
 import clsx from "clsx";
 import { SummaryItem, type SummaryLine } from "./SummaryItem";
 import { PromoCodeAdd } from "./PromoCodeAdd";
@@ -14,13 +14,18 @@ import {
 	type Money as MoneyType,
 	type OrderLineFragment,
 } from "@/checkout/graphql";
-import { useCheckoutMessages } from "@/checkout/lib/checkoutMessages";
+import { getCheckoutLanguageCode, useCheckoutMessages } from "@/checkout/lib/checkoutMessages";
+import { getCheckoutLineProductNames } from "@/checkout/lib/getCheckoutLineProductNames";
 import { getFormattedMoney } from "@/checkout/lib/utils/money";
 import { SummaryItemMoneySection } from "@/checkout/sections/Summary/SummaryItemMoneySection";
 import { type GrossMoney, type GrossMoneyWithTax } from "@/checkout/lib/globalTypes";
+import { isCheckoutLine } from "./utils";
 
 interface SummaryProps {
 	editable?: boolean;
+	// Needed to look up the Arabic catalog product names on the checkout steps;
+	// order lines on the confirmation already arrive translated.
+	checkoutId?: string;
 	// Checkout on the Payment step: lines, discounts and totals stay visible but
 	// nothing that changes the total is reachable (front_store-zxf).
 	locked?: boolean;
@@ -45,9 +50,39 @@ export const Summary: FC<SummaryProps> = ({
 	shippingPrice,
 	shippingStatus = "ready",
 	discount,
+	checkoutId,
 }) => {
 	const { summary, locale } = useCheckoutMessages();
 	const canChangeTotal = editable && !locked;
+
+	const [translatedProductNames, setTranslatedProductNames] = useState<Record<string, string>>({});
+	const checkoutLineIds = lines
+		.filter(isCheckoutLine)
+		.map((line) => line.id)
+		.join(",");
+
+	useEffect(() => {
+		// The checkout queries ask for the regional enum (AR_AE), which Saleor
+		// resolves to the "ar-AE" locale — catalog translations live under "ar",
+		// so the product translation comes back empty and the summary shows the
+		// English catalog name while the cart shows the Arabic one. Prefer the
+		// Arabic name where one exists; see getCheckoutLineProductNames.ts.
+		if (locale !== "ar" || !checkoutId || !checkoutLineIds) {
+			setTranslatedProductNames({});
+			return;
+		}
+
+		let active = true;
+		void getCheckoutLineProductNames(checkoutId, getCheckoutLanguageCode(locale)).then((names) => {
+			if (active) {
+				setTranslatedProductNames(names);
+			}
+		});
+
+		return () => {
+			active = false;
+		};
+	}, [checkoutId, locale, checkoutLineIds]);
 
 	return (
 		<div
@@ -63,7 +98,7 @@ export const Summary: FC<SummaryProps> = ({
 				</summary>
 				<ul className="py-2" data-testid="SummaryProductList">
 					{lines.map((line) => (
-						<SummaryItem line={line} key={line?.id}>
+						<SummaryItem line={line} key={line?.id} productNameOverride={translatedProductNames[line?.id]}>
 							{!editable ? (
 								<SummaryItemMoneySection line={line as OrderLineFragment} />
 							) : locked ? (
