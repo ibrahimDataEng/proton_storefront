@@ -43,42 +43,44 @@ The offer is **dark by default**. Nothing renders and no code is applied until
 Do **not** set `singleUse` — that would let only the first code use it once,
 which is the opposite of "every new customer gets one".
 
-## How "first order only" is enforced — and what cannot be
+## Who can use it (owner decision, 2026-12-29)
 
-The storefront checks, server-side, before it shows the popup or applies the
-code (`src/lib/welcomeOfferEligibility.ts`, one Saleor `me.orders.totalCount`
-query per request):
+**Registered accounts only.** Guests keep shopping and checking out normally —
+they just never get the code.
 
-| Visitor | Behaviour |
-| --- | --- |
-| Signed in, 0 orders | Popup shown, code applies |
-| Signed in, ≥1 order | Popup hidden, code refused with "for new customers only" |
-| Guest (not signed in) | Popup shown, code applies; Saleor's per-customer limit uses the checkout email |
-| Eligibility check fails | Fail closed — no popup, no auto-apply |
+| Visitor | Popup | Code |
+| --- | --- | --- |
+| Guest | invite: "create an account and get 20% off your first order" (no code shown) | refused in the cart and at checkout |
+| Signed in, no orders | claim: the code, copyable, applied to the cart automatically | applied, redemption recorded by Saleor |
+| Signed in, has orders | not shown | refused |
+| Eligibility check fails | not shown | refused (fail closed) |
 
-What this does **not** stop:
+The redemption is tied to the **account email**: Saleor records the use against
+the checkout email, so the storefront refuses the welcome code unless the
+checkout email is the signed-in customer's account email. That closes the
+"same account, different email, second redemption" hole. An applied welcome
+voucher is also removed from a cart/checkout that stops qualifying (guest, or a
+different checkout email).
 
-- A returning customer who checks out as a **guest with a new email address**.
-  A guest checkout carries no order history the storefront may read, so the
-  only identity Saleor has is the email on the checkout.
-- A returning customer who never used this particular code — Saleor's
-  `applyOncePerCustomer` is per voucher redemption, not per order history, so
-  their first use of the code succeeds. Only the storefront gate above (signed
-  in + order count) refuses them.
-- Someone deliberately creating a second account.
+## What still cannot be enforced
 
-A true "zero prior orders" rule for guests would need one of:
+- **A second account with a new email.** Registration does ask for a phone
+  (`RegisterForm` + the blocking `PhoneGate`, stored in `proton_identity`), and
+  the identity service rejects a number already claimed by another account — but
+  nothing verifies the number (no SMS code anywhere in the flow), so a determined
+  person can type a different, unused number. A real once-per-number rule needs
+  (a) SMS verification and (b) a redemption check by phone, i.e. backend work.
+- **Direct API use.** The storefront refuses the code for guests, but Saleor
+  itself has no "signed-in only" voucher flag, so a scripted `checkoutAddPromoCode`
+  against the public API would still be accepted for a guest if the voucher is
+  live. Closing that needs a Saleor app/webhook (cancel or flag the order) — this
+  backend's promotion predicate has no customer/order-count option.
 
-1. **Login required for the offer** — enforce at checkout, not just in the UI.
-   `src/checkout/` is an off-limits zone in this repo, so that is a separate,
-   owner-approved change.
-2. **A server-side check at order creation** — a Saleor app/webhook (this
-   backend's promotion `OrderPredicateInput` has no customer/order-count
-   predicate, so the rule cannot be expressed in a promotion) that cancels or
-   flags orders where the welcome voucher was used by a customer with prior
-   orders. Post-hoc, not preventive.
-3. **Accept the leak** — usually fine for a first-order offer: the abuse costs
-   the discount, and the per-email limit already stops the casual repeat.
+## Where redemptions are visible
 
-Recommendation: ship option 3 now (it is what this PR enables), and treat a
-spike in welcome-code redemptions as the signal to add option 2.
+- Dashboard → Discounts → Vouchers → the voucher's **used** counter (only moves
+  when a `usageLimit` is set).
+- Dashboard → Orders → each order shows the voucher code and the account that
+  placed it. There is no per-account redemption list in the dashboard; the
+  storefront could add one later (it has `Order.voucherCode` and an app token
+  with MANAGE_ORDERS).

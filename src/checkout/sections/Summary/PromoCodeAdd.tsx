@@ -3,7 +3,7 @@ import React, { type FC, useState } from "react";
 import { Button } from "@/checkout/components/Button";
 import { TextInput } from "@/checkout/components/TextInput";
 import { FormProvider } from "@/checkout/hooks/useForm/FormProvider";
-import { useForm } from "@/checkout/hooks/useForm";
+import { useForm, type FormHelpers } from "@/checkout/hooks/useForm";
 import { useFormSubmit } from "@/checkout/hooks/useFormSubmit";
 import { useCheckout } from "@/checkout/hooks/useCheckout";
 import { useCheckoutAddPromoCodeMutation } from "@/checkout/graphql";
@@ -42,7 +42,7 @@ export const PromoCodeAdd: FC<Classes> = ({ className }) => {
 	 * redemption against the checkout email — so a guest, or an account using a
 	 * different checkout email, is refused here before the code reaches Saleor.
 	 */
-	const guardedSubmit = (values: PromoCodeFormData) => {
+	const guardedSubmit = (values: PromoCodeFormData, helpers: FormHelpers<PromoCodeFormData>) => {
 		if (matchesWelcomeOfferCode(values.promoCode, welcomeCode)) {
 			if (!checkout?.user?.id) {
 				setWelcomeError("account");
@@ -54,7 +54,7 @@ export const PromoCodeAdd: FC<Classes> = ({ className }) => {
 			}
 		}
 		setWelcomeError(null);
-		return onSubmit(values);
+		return onSubmit(values, helpers);
 	};
 
 	const form = useForm<PromoCodeFormData>({
