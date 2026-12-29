@@ -1,5 +1,6 @@
 import { CategoryChips } from "@/ui/components/CategoryChips";
 import { executeGraphQL } from "@/lib/graphql";
+import { filterHiddenCategories } from "@/lib/category-visibility";
 import { CategoriesWithChildrenDocument } from "@/gql/graphql";
 import { getSaleorLanguage } from "@/lib/saleor-language";
 
@@ -16,7 +17,7 @@ export async function CategoryChipsWrapper({ locale, activeSlug }: CategoryChips
 		revalidate: 300,
 	});
 
-	const categories = data.categories?.edges.map((e) => e.node) ?? [];
+	const categories = filterHiddenCategories(data.categories?.edges.map((e) => e.node) ?? []);
 
 	return <CategoryChips categories={categories} activeSlug={activeSlug} />;
 }
