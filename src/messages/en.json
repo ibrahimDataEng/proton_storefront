@@ -623,6 +623,44 @@
 			"waMessageAr": "مرحباً، أرغب في الاستفسار عن الانضمام كمورّد"
 		}
 	},
+	"careers": {
+		"meta": {
+			"title": "Careers",
+			"description": "Join Tawasi Plus. We are looking for people who share our ambition, discipline and love of the work."
+		},
+		"hero": {
+			"eyebrow": "Careers",
+			"headline": "Join Us",
+			"intro": "Tawasi Plus is a UAE company trading nuts, spices and dried goods, wholesale and retail, and we are growing fast. We are looking for people who share our ambition, discipline and love of the work, and who want to build their future with us from the start.",
+			"ctaJobs": "Open positions",
+			"ctaApply": "Send your CV",
+			"waMessage": "Hello, I would like to apply for the wholesale sales representative role."
+		},
+		"jobs": {
+			"sectionTitle": "Current openings",
+			"openBadge": "Open position",
+			"jobTitle": "Wholesale Sales Representative",
+			"jobLocation": "UAE",
+			"jobSummary": "We are looking for a representative who knows the food market and already has relationships with restaurants, roasteries, pastry shops, cafes and supermarkets.",
+			"req1": "Wholesale sales experience in food inside the UAE",
+			"req2": "A valid UAE driving licence",
+			"req3": "Fluent Arabic and practical English",
+			"req4": "Discipline with daily reporting and following up collections",
+			"applyNow": "Apply now",
+			"applyEmail": "Apply by email"
+		},
+		"other": {
+			"title": "Other roles",
+			"body": "If you see yourself on our team in sales, operations or marketing, send your CV and we will contact you when a suitable opening comes up."
+		},
+		"apply": {
+			"title": "How to apply",
+			"body": "Send your CV on WhatsApp 0558711442 or by email to info@tawasiplus.com, with one line: where you worked before and what your most important experience is.",
+			"whatsapp": "Send on WhatsApp",
+			"email": "Send by email",
+			"emailSubject": "Application: Wholesale Sales Representative"
+		}
+	},
 	"deliveryPolicy": {
 		"title": "Delivery Policy",
 		"area": "Delivery within the UAE",
@@ -645,6 +683,7 @@
 		"wholesale": "Wholesale",
 		"contact": "Contact Us",
 		"supplier": "Become a Supplier",
+		"careers": "Careers",
 		"about": "About Us",
 		"openMenu": "Open pages menu",
 		"viewAll": "View all products",
