@@ -19,6 +19,9 @@ const WholesalePageClient = dynamic(() =>
 const SupplierPageClient = dynamic(() =>
 	import("@/ui/components/supplier/SupplierPageClient").then((m) => m.SupplierPageClient),
 );
+const CareersPageClient = dynamic(() =>
+	import("@/ui/components/careers/CareersPageClient").then((m) => m.CareersPageClient),
+);
 const AboutPageClient = dynamic(() =>
 	import("@/ui/components/about/AboutPageClient").then((m) => m.AboutPageClient),
 );
@@ -51,6 +54,14 @@ export const generateMetadata = async (props: {
 		return {
 			title: `${t("meta.title")} · Tawasi Plus`,
 			description: t("meta.description"),
+		};
+	}
+
+	if (params.slug === "careers") {
+		const t = await getTranslations({ locale: params.locale, namespace: "careers.meta" });
+		return {
+			title: `${t("title")} · Tawasi Plus`,
+			description: t("description"),
 		};
 	}
 
@@ -94,6 +105,10 @@ export default async function Page(props: { params: Promise<{ slug: string; loca
 
 	if (params.slug === "become-supplier") {
 		return <SupplierPageClient />;
+	}
+
+	if (params.slug === "careers") {
+		return <CareersPageClient />;
 	}
 
 	const language = getSaleorLanguage(params.locale);

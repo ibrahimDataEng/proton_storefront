@@ -156,6 +156,11 @@ async function FooterContent({ channel, locale }: { channel: string; locale: str
 					<div>
 						<h3 className={columnTitleClass}>{exploreTitle}</h3>
 						<ul>
+							<li>
+								<LinkWithChannel href="/pages/careers" className={linkClass}>
+									{isAr ? "وظائف" : "Careers"}
+								</LinkWithChannel>
+							</li>
 							{footerLinks?.menu?.items?.flatMap((item) =>
 								(item.children ?? []).map((child) => {
 									const childName = getTranslatedText(child, child.translation);

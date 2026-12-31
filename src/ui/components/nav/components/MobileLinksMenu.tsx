@@ -10,6 +10,7 @@ import { useClickOutside } from "@/ui/hooks/useClickOutside";
 const LINKS = [
 	{ href: "/pages/wholesale", labelKey: "wholesale" },
 	{ href: "/pages/become-supplier", labelKey: "supplier" },
+	{ href: "/pages/careers", labelKey: "careers" },
 	{ href: "/pages/contact-us", labelKey: "contact" },
 	{ href: "/pages/about", labelKey: "about" },
 ] as const;
